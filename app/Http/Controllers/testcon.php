@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use App\Models\payments;
 use App\Models\checkouts;
+use App\Models\cheoutdisc;
+use App\Models\paymentstaxes;
 
 class testcon extends Controller
 {
@@ -32,113 +34,12 @@ class testcon extends Controller
         $token = "4badcb1824847df24aa4b12786b5f6df3f9bf537446a3ecfc42a587f0624bd81";
         $auth = "Bearer " . $token;
         $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions";
-        // $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=1693526400.0&until=1693566581.729";
         $param = [
             // "per_page" => "100",
             "since" => $epochmulaitgl,
             "until" => $epochsampaitgl
         ];
-        // $param = null;
         $allPayments = [];
-
-        // echo "mulai : ".$mulaitgl . " epoch format : ". $epochmulaitgl . "<br/>"; 
-        // echo "sampai : ".$sampaitgl . " epoch format : ". $epochsampaitgl . "<br/>"; 
-        // echo $auth;
-
-        // $response = Http::withHeaders([
-        //     'content-type' => "application/json",
-        //     'Authorization'=> $auth
-        // ])->get($apiUrl,$param);
-        // $jsonData = $response->json();
-
-        // $strjson = json_encode($jsonData['data']['payments']);
-        // if ($jsonData['data']['next_url'] == "") {
-        //     echo "data sudah diberikan semua";
-        // }else{
-        //     echo "data selanjutnya berada pada link : ".$jsonData['data']['next_url'];
-        // }
-
-
-        //memasukkan api json ke tabel yang benar
-        // $response = Http::withHeaders([
-        //     'content-type' => "application/json",
-        //     'Authorization' => $auth
-        // ])->get($apiUrl, $param);
-        // $payments = $response->json()['data']['payments'];
-        // for ($i = 0; $i < count($payments); $i++) {
-        //     foreach ($payments[$i]['checkouts'] as $paymentData) {
-        //         // echo $paymentData['created_at'];
-        //         checkouts::create([
-        //             'created_at' => $paymentData['created_at'],
-        //             'updated_at' => $paymentData['updated_at'],
-        //             'item_discount' => $paymentData['item_discount'],
-        //             'parent_checkout_id' => $paymentData['parent_checkout_id'], 'parent_checkout_uuid' => $paymentData['parent_checkout_uuid'],
-        //             'id' => $paymentData['id'],
-        //             'uuid' => $paymentData['uuid'],
-        //             'gross_sales' => $paymentData['gross_sales'],
-        //             'item_name' => $paymentData['item_name'],
-        //             'refunded_quantity' => $paymentData['refunded_quantity'],
-        //             'item_id' => $paymentData['item_id'],
-        //             'sales_type_name' => $paymentData['sales_type_name'],
-        //             'tax_amount' => $paymentData['tax_amount'],
-        //             'item_variant_name' => $paymentData['item_variant_name'],
-        //             'is_deleted' => $paymentData['is_deleted'],
-        //             'track_stock' => $paymentData['track_stock'],
-        //             'payment_id' => $paymentData['payment_id'],
-        //             'payment_uuid' => $paymentData['payment_uuid'],
-        //             'is_program_item' => $paymentData['is_program_item'],
-        //             'sales_type_id' => $paymentData['sales_type_id'],
-        //             'item_variant_id' => $paymentData['item_variant_id'],
-        //             'item_price_library' => $paymentData['item_price_library'],
-        //             'category_name' => $paymentData['category_name'],
-        //             'position' => $paymentData['position'],
-        //             'net_sales' => $paymentData['net_sales'],
-        //             'cogs' => $paymentData['cogs'],
-        //             'sku' => $paymentData['sku'],
-        //             'is_recipe' => $paymentData['is_recipe'],
-        //             'redeem_amount' => $paymentData['redeem_amount'],
-        //             'quantity' => $paymentData['quantity'],
-        //             'price' => $paymentData['price'],
-        //             'item_price_discount' => $paymentData['item_price_discount'], 'item_price_discount_gratuity' => $paymentData['item_price_discount_gratuity'],
-        //             'custom_amount' => $paymentData['custom_amount'],
-        //             'business_id' => $paymentData['business_id'],
-        //             'item_price' => $paymentData['item_price'],
-        //             'total_price' => $paymentData['total_price'],
-        //             'outlet_id' => $paymentData['outlet_id'],
-        //             // 'item_image' => $paymentData['item_image'],
-        //             'category_id' => $paymentData['category_id'],
-        //             'item_price_quantity' => $paymentData['item_price_quantity'],
-        //             'discount_amount' => $paymentData['discount_amount'],
-        //             'gratuity_amount' => $paymentData['gratuity_amount'],
-        //             'note' => $paymentData['note'],
-        //             // 'gratuities' => $paymentData['gratuities'],
-        //             // 'discounts' => $paymentData['discounts'],
-        //             // 'modifiers' => $paymentData['modifiers'],
-        //             'bundle_id' => $paymentData['bundle_id'],
-        //             'item_type' => $paymentData['item_type']
-        //         ]);
-        //     }
-        //     // echo json_encode($payments[$i]['checkouts']);
-        // }
-
-
-
-        // echo count($payments);
-
-
-        // var_dump(json_decode($payments));
-        // $jsonen = json_encode($response['data']['payments']);
-        // $payments = json_decode($jsonen);
-        // foreach ($payments as $key => $value) {
-        //     echo $key . " - " . json_encode($value) . "<br/><br/>";
-        // }
-        // foreach ($payments as $value) {
-        //     echo $value;
-        // }
-        // echo $payment;
-        // var_dump(json_decode($jsonen, true));
-        // echo $payments->Peter;
-        // echo json_encode($response['data']['payments']);
 
         do {
             $response = Http::withHeaders([
@@ -148,32 +49,114 @@ class testcon extends Controller
             $jsonData = $response->json();
             $allPayments = array_merge($allPayments, $jsonData['data']['payments']);
             if ($jsonData['data']['next_url'] == "") {
-                // echo "Data sudah diberikan semua.\n";
                 break; // Keluar dari loop jika next_url kosong
             } else {
-                // echo "Data selanjutnya berada pada link: " . $jsonData['data']['next_url'] . "\n";
-                $apiUrl = $jsonData['data']['next_url']; // Ubah URL menjadi next_url
+                $apiUrl = $jsonData['data']['next_url']; // Ubah APIURL lama menjadi api baru
                 $param = null;
             }
         } while (true);
+        
 
-        // $strjson = json_encode($allPayments[0]["checkouts"]);
-        // echo count($allPayments);
-        // echo "<br/>";
+        // memasukkan semua data payments kedalam tabel
         for ($i = 0; $i < count($allPayments); $i++) {
+            $paymentss = [
+                'id' => $allPayments[$i]["id"],
+                'payment_no' => $allPayments[$i]["payment_no"],
+                'created_at' => $allPayments[$i]["created_at"],
+                'updated_at' => $allPayments[$i]["updated_at"],
+                'parent_payment_created_at' => $allPayments[$i]["parent_payment_created_at"],
+                'total_collected' => $allPayments[$i]["total_collected"],
+                'total_item_price_amount' => $allPayments[$i]["total_item_price_amount"],
+                'name' => $allPayments[$i]["name"],
+                'parent_payment_id' => $allPayments[$i]["parent_payment_id"],
+                'payment_type' => $allPayments[$i]["payment_type"],
+                'payment_type_label' => $allPayments[$i]["payment_type_label"],
+                'customer_id' => $allPayments[$i]["customer_id"],
+                'payment_note' => $allPayments[$i]["payment_note"],
+                'discounts' => $allPayments[$i]["discounts"],
+                'subtotal' => $allPayments[$i]["subtotal"],
+                'gratuities' => $allPayments[$i]["gratuities"],
+                'taxes' => $allPayments[$i]["taxes"],
+                'tendered' => $allPayments[$i]["tendered"],
+                'change' => $allPayments[$i]["change"],
+                'include_gratuity_tax' => $allPayments[$i]["include_gratuity_tax"],
+                'enable_tax' => $allPayments[$i]["enable_tax"],
+                'enable_gratuity' => $allPayments[$i]["enable_gratuity"],
+                'card_type' => $allPayments[$i]["card_type"],
+                'card_no' => $allPayments[$i]["card_no"],
+                'transaction_date' => $allPayments[$i]["transaction_date"],
+                'transaction_time' => $allPayments[$i]["transaction_time"],
+                'collected_by' => $allPayments[$i]["collected_by"],
+                'served_by' => $allPayments[$i]["served_by"],
+                'synchronized_at' => $allPayments[$i]["synchronized_at"],
+                'outlet_id' => $allPayments[$i]["outlet_id"],
+                'pg_mid' => $allPayments[$i]["pg_mid"],
+                'mpos_device_id' => $allPayments[$i]["mpos_device_id"],
+                'transaction_certificate' => $allPayments[$i]["transaction_certificate"],
+                'transaction_status_info' => $allPayments[$i]["transaction_status_info"],
+                'mpos_transaction_date' => $allPayments[$i]["mpos_transaction_date"],
+                'merchant_id' => $allPayments[$i]["merchant_id"],
+                'transaction_reference' => $allPayments[$i]["transaction_reference"],
+                'transaction_number' => $allPayments[$i]["transaction_number"],
+                'order_info' => $allPayments[$i]["order_info"],
+                'cc_name' => $allPayments[$i]["cc_name"],
+                'pii' => $allPayments[$i]["pii"],
+                'guid' => $allPayments[$i]["guid"],
+                'uniq_id' => $allPayments[$i]["uniq_id"],
+                'invoice_due_date' => $allPayments[$i]["invoice_due_date"],
+                'invoice_no' => $allPayments[$i]["invoice_no"],
+                'invoice_deposit_amount' => $allPayments[$i]["invoice_deposit_amount"],
+                'invoice_payment_records' => $allPayments[$i]["invoice_payment_records"],
+                //  'payment_discounts'=> $allPayments[$i]["payment_discounts"],
+                //  'payment_taxes'=> $allPayments[$i]["payment_taxes"],
+                //  'payments_gratuities'=> $allPayments[$i]["payments_gratuities"],
+                //  'checkouts'=> $allPayments[$i]["checkouts"],
+                //  'payment_refunds'=> $allPayments[$i]["payment_refunds"],
+                'is_refund_breakdown' => $allPayments[$i]["is_refund_breakdown"],
+                'total_refund' => $allPayments[$i]["total_refund"],
+                'is_refunded' => $allPayments[$i]["is_refunded"],
+                'refund_amount' => $allPayments[$i]["refund_amount"],
+                'customer_name' => $allPayments[$i]["customer_name"],
+                'customer_phone' => $allPayments[$i]["customer_phone"],
+                'customer_email' => $allPayments[$i]["customer_email"],
+                'table_name' => $allPayments[$i]["table_name"],
+                'total_rounding_amount' => $allPayments[$i]["total_rounding_amount"],
+                'order_id' => $allPayments[$i]["order_id"]
+                ];
+            payments::create($paymentss);
+            
+
+            //memasukkan payment_taxes pada payments
+            $paytax = $allPayments[$i]["payment_taxes"];
+            foreach ($paytax as $ptax) {
+                $arrptax = [
+                    'created_at' => $ptax["created_at"],
+                    'updated_at' => $ptax["updated_at"],
+                    'amount' => $ptax["amount"],
+                    'tax_id' => $ptax["tax_id"],
+                    'payment_id' => $ptax["payment_id"],
+                    'payment_uuid' => $ptax["payment_uuid"],
+                    'id' => $ptax["id"],
+                    'uuid' => $ptax["uuid"],
+                    'taxable_amount' => $ptax["taxable_amount"],
+                    'total' => $ptax["total"],
+                    'name' => $ptax["name"]
+                ];
+                // echo json_encode($arrptax);
+                paymentstaxes::create($arrptax);
+            }
+            
+            
+            //chekouts
+            // memasukkan data checkout pada payments
             $cekouts = $allPayments[$i]["checkouts"];
-            echo $i . "-" . count($cekouts) . "<br/>";
-            // echo count($cekouts);
             foreach ($cekouts as $cekout) {
-                // echo json_encode($key) . "<br/>";
-                // echo json_encode($value);
-                // echo "key " . $key . " value:" . $value;
-                // $cekoutjson = json_encode($cekout);
-                checkouts::create([
+                $checkouts = [
                     'created_at' => $cekout['created_at'],
                     'updated_at' => $cekout['updated_at'],
                     'item_discount' => $cekout['item_discount'],
-                    'parent_checkout_id' => $cekout['parent_checkout_id'], 'parent_checkout_uuid' => $cekout['parent_checkout_uuid'],
+                    'parent_checkout_id' => $cekout['parent_checkout_id'], 
+                    'parent_checkout_uuid' => $cekout['parent_checkout_uuid'],
                     'id' => $cekout['id'],
                     'uuid' => $cekout['uuid'],
                     'gross_sales' => $cekout['gross_sales'],
@@ -200,7 +183,9 @@ class testcon extends Controller
                     'redeem_amount' => $cekout['redeem_amount'],
                     'quantity' => $cekout['quantity'],
                     'price' => $cekout['price'],
-                    'item_price_discount' => $cekout['item_price_discount'], 'item_price_discount_gratuity' => $cekout['item_price_discount_gratuity'], 'custom_amount' => $cekout['custom_amount'],
+                    'item_price_discount' => $cekout['item_price_discount'], 
+                    'item_price_discount_gratuity' => $cekout['item_price_discount_gratuity'],
+                    'custom_amount' => $cekout['custom_amount'],
                     'business_id' => $cekout['business_id'],
                     'item_price' => $cekout['item_price'],
                     'total_price' => $cekout['total_price'],
@@ -216,35 +201,30 @@ class testcon extends Controller
                     // 'modifiers' => $cekout['modifiers'],
                     'bundle_id' => $cekout['bundle_id'],
                     'item_type' => $cekout['item_type']
-                ]);
-                // echo $cekout["uuid"] . "<br/>";
+                ];
+                checkouts::create($checkouts);
             }
 
 
-            // for ($j = 0; $j < count($cekouts[$i]); $j++) {
-            //     echo $cekouts[0]["uuid"] . "br";
-            // }
-            // echo count($cekout[0]);
-            // $strjson = json_encode($cekout);
-            // echo $strjson;
-            // echo "<br/> <br/>";
+            //memasukkan discount pada checkout
+            for ($j=0; $j < count($cekouts) ; $j++) { 
+                $cekoutsdisc = $cekouts[$j]["discounts"];
+                $payid = $cekouts[$j]["payment_id"];
+                $payuuid = $cekouts[$j]["payment_uuid"];
+                foreach ($cekoutsdisc as $ceoutdisc) {
+                    $disc = [
+                    'discount_id' => $ceoutdisc['discount_id'],
+                    'discount_type' => $ceoutdisc['discount_type'],
+                    'discount_name' => $ceoutdisc['discount_name'],
+                    'discount_percentage' => $ceoutdisc['discount_percentage'],
+                    'discount_cash' => $ceoutdisc['discount_cash'],
+                    'discount_amount' => $ceoutdisc['discount_amount'],
+                    'payment_id' => $payid,
+                    'payment_uuid' => $payuuid
+                    ];
+                    cheoutdisc::create($disc);
+                }
+            }
         }
-        echo "sukses";
-        // echo $strjson . "<br/>";
-        // echo count($allPayments[0]["checkouts"]) . "<br/>";
-        // return $allPayments[0]["checkouts"];
-        // foreach ($allPayments as $paymentData) {
-        //     // return $paymentData;
-        // }
-        // checkouts::create($allPayments);
-
-
-
-
-
-        // echo $strjson;
-        // return $jsonData;
-        // echo json_decode($response);
-        // dd($sampaitgl);
     }
 }
