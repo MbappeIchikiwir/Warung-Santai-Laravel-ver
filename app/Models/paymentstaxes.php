@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class paymentstaxes extends Model
 {
     use HasFactory;
-    protected $table = "payment_taxes";
     public $timestamps = false;
+    protected $table = "payment_taxes";
     protected $fillable = [
         'created_at',
         'updated_at',

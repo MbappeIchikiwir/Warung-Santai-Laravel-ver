@@ -20,5 +20,12 @@ Route::get('/', function () {
 Route::get('/inputform', function () {
     return view('inputform');
 });
+Route::get('/importform', function () {
+    return view('importform');
+});
 Route::get('/testcon',[testcon::class,'index']);
 Route::post('/cari', [testcon::class,'cari'])->name('cari');
+Route::get('/syncitem', [testcon::class,'syncitem']);
+Route::get('/syncateg', [testcon::class,'synccategories']);
+Route::get('/cekcount', [testcon::class,'cekcount']);
+Route::post('/importdt', [testcon::class,'importdat']);

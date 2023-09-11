@@ -2,7 +2,7 @@
 <html>
 <body>
     <h2>The name Attribute</h2>
-    <form action="{{ url('/cari') }}" method="POST">
+    <form action="{{ url('/importdt') }}" method="POST">
     @csrf
         <label for="mulaitgl">mulai tanggal :</label><br>
         <input type="datetime-local" id="mulaitgl" name="mulaitgl"><br><br>
