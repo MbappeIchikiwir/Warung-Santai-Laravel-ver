@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\testcon;
+use App\Http\Controllers\Authcontroller;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,11 +16,21 @@ use App\Http\Controllers\testcon;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+Route::middleware('auth:sanctum')->group(function () {
+    route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+    Route::post('/cari', [testcon::class, 'cari']);
+    Route::post('/importdt', [testcon::class, 'importdat']);
+    Route::get('/getitem', [testcon::class, 'getitem']);
+    Route::get('/syncitem', [testcon::class, 'syncitem']);
+    Route::get('/getkateg', [testcon::class, 'getkateg']);
+    Route::get('/synckateg', [testcon::class, 'synccategories']);
+    Route::get('/getpayments', [testcon::class, 'getpayments']);
+    Route::get('/getpaymentaxes', [testcon::class, 'getpaymentaxes']);
+    Route::get('/getcheckouts', [testcon::class, 'getcheckouts']);
+    Route::get('/getcheodisc', [testcon::class, 'getcheodisc']);
 });
-
-Route::post('/cari', [testcon::class,'cari']);
-Route::post('/importdt', [testcon::class,'importdt']);
-
-
+Route::post('/login', [Authcontroller::class, 'login']);
+Route::post('/reg', [Authcontroller::class, 'register']);
+Route::get('/logout', [Authcontroller::class, 'logout'])->middleware('auth:sanctum');

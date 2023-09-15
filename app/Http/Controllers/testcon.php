@@ -26,8 +26,8 @@ class testcon extends Controller
         }
     }
 
-    public function cari(Request $request)
-    {
+    public function cari(Request $request){
+        ini_set('max_execution_time', 600);
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
         // $input = $request->all();
@@ -65,11 +65,11 @@ class testcon extends Controller
         } while (true);
 
         return response()->json($allPayments);
-
-
     }
 
+
     public function importdat(Request $request) {
+        ini_set('max_execution_time', 600);
         payments::truncate();
         paymentstaxes::truncate();
         checkouts::truncate();
@@ -172,9 +172,7 @@ class testcon extends Controller
                     'total_rounding_amount' => $allPayments[$i]["total_rounding_amount"],
                     'order_id' => $allPayments[$i]["order_id"]
                 ];
-                
                 payments::create($paymentss);
-    
     
                 //memasukkan payment_taxes pada payments
                 $paytax = $allPayments[$i]["payment_taxes"];
@@ -263,6 +261,7 @@ class testcon extends Controller
                     $cekoutsdisc = $cekouts[$j]["discounts"];
                     $payid = $cekouts[$j]["payment_id"];
                     $payuuid = $cekouts[$j]["payment_uuid"];
+                    $cekoutuuid = $cekouts[$j]["uuid"];
                     foreach ($cekoutsdisc as $ceoutdisc) {
                         $disc = [
                             'discount_id' => $ceoutdisc['discount_id'],
@@ -272,7 +271,8 @@ class testcon extends Controller
                             'discount_cash' => $ceoutdisc['discount_cash'],
                             'discount_amount' => $ceoutdisc['discount_amount'],
                             'payment_id' => $payid,
-                            'payment_uuid' => $payuuid
+                            'payment_uuid' => $payuuid,
+                            'checkouts_uuid' => $cekoutuuid
                         ];
                         cheoutdisc::create($disc);
                     }
@@ -293,8 +293,7 @@ class testcon extends Controller
             }
         } while (true);
 
-        return "berhasil import";
-
+        return response()->json(["msg"=>"berhasil import"]);
 
     }
 
@@ -483,6 +482,11 @@ class testcon extends Controller
 
     }
 
+    public function getitem() {
+        $items = items::all();
+        return response()->json($items);
+    }
+
     public function syncitem()
     {
         items::truncate();
@@ -497,7 +501,7 @@ class testcon extends Controller
         $jsonData = $response->json();
         $items = $jsonData["data"]["items"];
         for ($i = 0; $i < count($items); $i++) {
-            echo $i . " ";
+            // echo $i . " ";
             $item = [
                 'id' => $items[$i]['id'],
                 'name' => $items[$i]['name'],
@@ -523,6 +527,12 @@ class testcon extends Controller
             ];
             items::create($item);
         }
+        return response()->json(["msg"=>"synchronisasi item berhasil"]);
+    }
+
+    public function getkateg() {
+        $kategs = categories::all();
+        return response()->json($kategs);
     }
 
     public function synccategories()
@@ -576,6 +586,30 @@ class testcon extends Controller
             }
         }
         // echo count($rows) . "<br/><br/>";
+        return response()->json(["msg"=>"synchronisasi kategori berhasil"]);
+    }
+
+    public function getpayments() {
+        // $payments = payments::all();
+        $payments = payments::orderBy('created_at', 'desc')->paginate(10);
+        return response()->json($payments);
+    }
+
+    public function getpaymentaxes() {
+        // $paytaxes = paymentstaxes::all();
+        $paytaxes = paymentstaxes::orderBy('created_at', 'desc')->paginate(10);
+
+        return response()->json($paytaxes);
+    }
+
+    public function getcheckouts() {
+        $checkouts = checkouts::orderBy('created_at', 'desc')->paginate(10);
+        return response()->json($checkouts);
+    }
+
+    public function getcheodisc() {
+        $cheodisc = cheoutdisc::paginate(10);
+        return response()->json($cheodisc);
     }
 
     public function cekcount()
