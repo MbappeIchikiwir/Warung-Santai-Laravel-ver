@@ -21,6 +21,8 @@ class paymentstaxes extends Model
         'uuid',
         'taxable_amount',
         'total',
-        'name'
+        'name',
+        'since',
+        'until'
     ];
 }

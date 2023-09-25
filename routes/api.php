@@ -21,16 +21,20 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user();
     });
     Route::post('/cari', [testcon::class, 'cari']);
-    Route::post('/importdt', [testcon::class, 'importdat']);
     Route::get('/getitem', [testcon::class, 'getitem']);
-    Route::get('/syncitem', [testcon::class, 'syncitem']);
+    Route::post('/syncitem', [testcon::class, 'syncitem']);
     Route::get('/getkateg', [testcon::class, 'getkateg']);
-    Route::get('/synckateg', [testcon::class, 'synccategories']);
+    Route::post('/synckateg', [testcon::class, 'synccategories']);
     Route::get('/getpayments', [testcon::class, 'getpayments']);
     Route::get('/getpaymentaxes', [testcon::class, 'getpaymentaxes']);
     Route::get('/getcheckouts', [testcon::class, 'getcheckouts']);
     Route::get('/getcheodisc', [testcon::class, 'getcheodisc']);
+    Route::post('/importdat', [testcon::class, 'importdat']);
+    Route::get('/countdt', [testcon::class, 'countdata']);
 });
+
 Route::post('/login', [Authcontroller::class, 'login']);
 Route::post('/reg', [Authcontroller::class, 'register']);
 Route::get('/logout', [Authcontroller::class, 'logout'])->middleware('auth:sanctum');
+// Route::post('/importdt', [testcon::class, 'importdt']);
+// Route::post('/testing', [testcon::class, 'testing']);
