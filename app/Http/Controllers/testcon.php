@@ -135,10 +135,10 @@ class testcon extends Controller
 
     public function countdata()
     {
-        $countpayments = payments::all()->count();
-        $countpaytaks = paymentstaxes::all()->count();
-        $countcheckouts = checkouts::all()->count();
-        $countdisccheckouts = cheoutdisc::all()->count();
+        $countpayments = payments::count();
+        $countpaytaks = paymentstaxes::count();
+        $countcheckouts = checkouts::count();
+        $countdisccheckouts = cheoutdisc::count();
         return response()->json([
             "countpayments" => $countpayments,
             "countpaytaks" => $countpaytaks,
