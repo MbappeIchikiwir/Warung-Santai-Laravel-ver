@@ -12,6 +12,7 @@ use App\Models\cheoutdisc;
 use App\Models\paymentstaxes;
 use App\Models\items;
 use App\Models\categories;
+use App\Jobs\syncpaymentsmoka;
 
 class testcon extends Controller
 {
@@ -1213,5 +1214,12 @@ class testcon extends Controller
         $b = items::all()->count();
         echo "kategori - > " . $a . "<br/><br/>";
         echo "item - > " . $b . "<br/><br/>";
+    }
+
+    public function jbinsert(){
+        // $result = dispatch_now(new syncpaymentsmoka);
+        $job = new syncpaymentsmoka;
+        return $job->handle();
+        // syncpaymentsmoka
     }
 }

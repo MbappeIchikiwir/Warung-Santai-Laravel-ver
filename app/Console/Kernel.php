@@ -18,6 +18,7 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
         $schedule->job(new syncpaymentsmoka)->everyFiveMinutes();
+        // $schedule->job(new syncpaymentsmoka)->hourlyAt(10);
     }
 
     /**

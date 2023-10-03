@@ -10,7 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use App\Models\payments;
+// use App\Models\payments;
 
 class syncpaymentsmoka implements ShouldQueue
 {
@@ -29,7 +29,7 @@ class syncpaymentsmoka implements ShouldQueue
 
     private function deletedata($since, $until)
     {
-        DB::table('dbpayments')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
+        // DB::table('dbpayments')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
         DB::table('payments')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
         DB::table('payment_taxes')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
         DB::table('checkouts')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
@@ -48,6 +48,7 @@ class syncpaymentsmoka implements ShouldQueue
     public function handle()
     {
         $currentdt = date('Y-m-d');
+        // $currentdt = '2023-10-02';
         $since = $currentdt . 'T00:00';
         $until = $currentdt . 'T23:59';
         $epochmulaitgl = strtotime($since);
@@ -57,7 +58,7 @@ class syncpaymentsmoka implements ShouldQueue
         $auth = "Bearer " . $token;
         $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
         $nexturl = $apiUrl;
-        // $hasil = [];
+        // $hasill = [];
         do {
             $response = Http::withHeaders([
                 'content-type' => "application/json",
@@ -85,5 +86,7 @@ class syncpaymentsmoka implements ShouldQueue
             }
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
+        // array_push($hasill,$hasil);
+        return $hasil;
     }
 }

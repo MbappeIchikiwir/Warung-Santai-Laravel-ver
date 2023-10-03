@@ -24,6 +24,7 @@ Route::get('/importform', function () {
     return view('importform');
 });
 Route::get('/testcon',[testcon::class,'index']);
+Route::get('/jbin',[testcon::class,'jbinsert']);
 Route::post('/cari', [testcon::class,'cari'])->name('cari');
 Route::get('/cekcount', [testcon::class,'cekcount']);
 Route::post('/importdt', [testcon::class,'importdat']);
