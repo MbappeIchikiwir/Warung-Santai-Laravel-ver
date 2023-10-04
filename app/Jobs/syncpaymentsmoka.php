@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use App\Helpers\TelegramHelper;
 // use App\Models\payments;
 
 class syncpaymentsmoka implements ShouldQueue
@@ -59,6 +60,7 @@ class syncpaymentsmoka implements ShouldQueue
         $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
         $nexturl = $apiUrl;
         // $hasill = [];
+        $err = [];
         do {
             $response = Http::withHeaders([
                 'content-type' => "application/json",
@@ -75,18 +77,26 @@ class syncpaymentsmoka implements ShouldQueue
                     // $id_order = $submit[0]->id_order;
                     $item_count = $submit[0]->item_count;
                     DB::commit();
-                    $hasil[0] = "data berhasil diambil sebesar " . $item_count;
+                    $hasil[0] = "data saat ini adalah " . $item_count;
                     // return response()->json(['message' => 'OK', 'id_order' => $id_order, 'item_count' => $item_count], 200);
                 }
                 // return response()->json(['message' => 'Tidak ada data tersimpan'], 400);
             } catch (\Illuminate\Database\QueryException $ex) {
                 DB::rollback();
                 $hasil[1] = $ex->getMessage();
+                array_push($err, $ex->getMessage());
                 // return response()->json(['message' => $ex->getMessage()], 500);
+            } catch (\Exception $e) {
+                array_push($err, $e->getMessage());
             }
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
         // array_push($hasill,$hasil);
-        return $hasil;
+        // return $hasil;
+        if ($err) {
+            TelegramHelper::sendMessage($err);
+            return;
+        }
+        return;
     }
 }
