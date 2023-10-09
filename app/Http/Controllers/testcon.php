@@ -12,6 +12,8 @@ use App\Models\cheoutdisc;
 use App\Models\paymentstaxes;
 use App\Models\items;
 use App\Models\categories;
+use App\Jobs\syncpaymentsmoka;
+use App\Helpers\TelegramHelper;
 
 class testcon extends Controller
 {
@@ -1213,5 +1215,26 @@ class testcon extends Controller
         $b = items::all()->count();
         echo "kategori - > " . $a . "<br/><br/>";
         echo "item - > " . $b . "<br/><br/>";
+    }
+
+    public function jbinsert()
+    {
+        // $result = dispatch_now(new syncpaymentsmoka);
+        $job = new syncpaymentsmoka;
+        $jhandle = $job->handle();
+        return $jhandle;
+        // syncpaymentsmoka
+    }
+
+    public function sendtelegrammsg(Request $request)
+    {
+        // $token = config('services.telegram.bot_token');
+        // $token = env('TELEGRAM_BOT_TOKEN');
+        // $chatId = env('TELEGRAM_CHAT_ID');
+        // $chatId = config('services.telegram.chat_id');
+        $msg = $request->query('pesan');
+        // echo $msg;
+        // echo $token . '<br/> chat id =>' . $chatId;
+        return TelegramHelper::sendMessage($msg);
     }
 }
