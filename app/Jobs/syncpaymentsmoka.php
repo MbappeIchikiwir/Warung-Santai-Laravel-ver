@@ -103,11 +103,11 @@ class syncpaymentsmoka implements ShouldQueue
         // array_push($hasill,$hasil);
         // TelegramHelper::sendMessage("tidak ada data yang dimasukkan");
         // return $hasil;
-        if ($err) {
-            // TelegramHelper::sendMessage(json_encode($err));
-            // TelegramHelper::sendMessage($err);
-            return;
-        }
+        // if ($err) {
+        //     // TelegramHelper::sendMessage(json_encode($err));
+        //     // TelegramHelper::sendMessage($err);
+        //     return;
+        // }
         return;
     }
 }
