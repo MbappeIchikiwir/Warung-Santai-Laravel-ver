@@ -28,13 +28,13 @@ class syncpaymentsmoka implements ShouldQueue
     //     $this->alpayments = $payment;
     // }
 
-    private function deletedata($since, $until)
+    private function deletedata($mulaitgl, $sampaitgl)
     {
         // DB::table('dbpayments')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::table('payments')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::table('payment_taxes')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::table('checkouts')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::table('cheoutdisc')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
+        DB::delete('delete from payments where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from payment_taxes where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from checkouts where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from cheoutdisc where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
         return;
     }
 
@@ -54,7 +54,7 @@ class syncpaymentsmoka implements ShouldQueue
         $until = $currentdt . 'T23:59';
         $epochmulaitgl = strtotime($since);
         $epochsampaitgl = strtotime($until);
-        self::deletedata($epochmulaitgl, $epochsampaitgl);
+        self::deletedata($since, $until);
         $token = "4badcb1824847df24aa4b12786b5f6df3f9bf537446a3ecfc42a587f0624bd81";
         $auth = "Bearer " . $token;
         $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
@@ -62,6 +62,7 @@ class syncpaymentsmoka implements ShouldQueue
         // $hasill = [];
         $err = [];
         do {
+            // TelegramHelper::sendMessage($nexturl);
             $response = Http::withHeaders([
                 'content-type' => "application/json",
                 'Authorization' => $auth
@@ -78,23 +79,33 @@ class syncpaymentsmoka implements ShouldQueue
                     $item_count = $submit[0]->item_count;
                     DB::commit();
                     $hasil[0] = "data saat ini adalah " . $item_count;
+                    TelegramHelper::sendMessage("syncmoka berhasil");
                     // return response()->json(['message' => 'OK', 'id_order' => $id_order, 'item_count' => $item_count], 200);
                 }
+                // TelegramHelper::sendMessage("tidak ada data yang dimasukkan");
                 // return response()->json(['message' => 'Tidak ada data tersimpan'], 400);
-            } catch (\Illuminate\Database\QueryException $ex) {
-                DB::rollback();
-                $hasil[1] = $ex->getMessage();
-                array_push($err, $ex->getMessage());
-                // return response()->json(['message' => $ex->getMessage()], 500);
-            } catch (\Exception $e) {
-                array_push($err, $e->getMessage());
+            } catch (\Throwable $t) {
+                TelegramHelper::sendMessage($t);
+                // array_push($err, $t->getMessage());
             }
+            // catch (\Illuminate\Database\QueryException $ex) {
+            //     DB::rollback();
+            //     $hasil[1] = $ex->getMessage();
+            //     array_push($err, $ex->getMessage());
+            //     // return response()->json(['message' => $ex->getMessage()], 500);
+            // }
+            // catch (\Exception $e) {
+            //     array_push($err, $e->getMessage());
+            // }
+
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
         // array_push($hasill,$hasil);
+        // TelegramHelper::sendMessage("tidak ada data yang dimasukkan");
         // return $hasil;
         if ($err) {
-            TelegramHelper::sendMessage($err);
+            // TelegramHelper::sendMessage(json_encode($err));
+            // TelegramHelper::sendMessage($err);
             return;
         }
         return;

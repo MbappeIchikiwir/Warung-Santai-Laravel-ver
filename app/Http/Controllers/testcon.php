@@ -125,13 +125,12 @@ class testcon extends Controller
         return $hasil;
     }
 
-    private function deletedata($since, $until)
+    private function deletedata($mulaitgl, $sampaitgl)
     {
-        DB::table('dbpayments')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::table('payments')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::table('payment_taxes')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::table('checkouts')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::table('cheoutdisc')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
+        DB::delete('delete from payments where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from payment_taxes where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from checkouts where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from cheoutdisc where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
         return;
     }
 
@@ -149,16 +148,17 @@ class testcon extends Controller
         ]);
     }
 
-
     public function importdat(Request $request)
     {
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
         $since = $request->mulaitgl . "T00:00";
         $util = $request->sampaitgl . "T23:59";
+        $utill = $request->sampaitgl . "T00:00";
         $epochmulaitgl = strtotime($since);
         $epochsampaitgl = strtotime($util);
-        self::deletedata($epochmulaitgl, $epochsampaitgl);
+        $epochsampaiitgl = strtotime($utill);
+        self::deletedata($mulaitgl, $sampaitgl);
         $token = "4badcb1824847df24aa4b12786b5f6df3f9bf537446a3ecfc42a587f0624bd81";
         $auth = "Bearer " . $token;
         $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;

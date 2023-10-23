@@ -6,14 +6,16 @@ class TelegramHelper
 {
     public static function sendMessage($message)
     {
-        $token = env('TELEGRAM_BOT_TOKEN');
-        $chatId = env('TELEGRAM_CHAT_ID');
+        // $token = env('TELEGRAM_BOT_TOKEN');
+        // $chatId = env('TELEGRAM_CHAT_ID');
+        $token = '6233432746:AAHuKCrZx10UoLHmUGG8YF2bfFjtM381jFU';
+        $chatId = '@notifappbysiapsoft';
         $url = "https://api.telegram.org/bot{$token}/sendMessage";
+        $mymsg = "jtcapp -> " . $message;
         $params = [
             'chat_id' => $chatId,
-            'text' => $message
+            'text' => $mymsg
         ];
-
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_POST, 1);
@@ -21,7 +23,6 @@ class TelegramHelper
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         $result = curl_exec($ch);
         curl_close($ch);
-
         return $result;
     }
 }
