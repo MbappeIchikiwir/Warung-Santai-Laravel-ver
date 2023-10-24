@@ -31,11 +31,15 @@ class syncpaymentsmoka implements ShouldQueue
     private function deletedata($mulaitgl, $sampaitgl)
     {
         // DB::table('dbpayments')->where('since', '>=', $since)->where('until', '<=', $until)->delete();
-        DB::delete('delete from payments where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from payment_taxes where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from checkouts where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from cheoutdisc where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        return;
+        DB::table('payments')->whereDate('created_at', '=', $mulaitgl)->delete();
+        DB::table('payment_taxes')->whereDate('created_at', '=', $mulaitgl)->delete();
+        DB::table('checkouts')->whereDate('created_at', '=', $mulaitgl)->delete();
+        DB::table('cheoutdisc')->whereDate('created_at', '=', $mulaitgl)->delete();
+        // DB::table('payments')->whereBetween(DB::raw('DATE(created_at)'), [$mulaitgl, $sampaitgl])->delete();
+        // DB::delete('select * from payments where cast(created_at as date) BETWEEN  cast(? as date) and cast(? as date)', [$mulaitgl, $sampaitgl]);
+        // DB::delete('select * from payment_taxes where cast(created_at as date) BETWEEN  cast(? as date) and cast(? as date)', [$mulaitgl, $sampaitgl]);
+        // DB::delete('select * from checkouts where cast(created_at as date) BETWEEN  cast(? as date) and cast(? as date)', [$mulaitgl, $sampaitgl]);
+        // DB::delete('select * from cheoutdisc where cast(created_at as date) BETWEEN  cast(? as date) and cast(? as date)', [$mulaitgl, $sampaitgl]);
     }
 
 
@@ -54,15 +58,15 @@ class syncpaymentsmoka implements ShouldQueue
         $until = $currentdt . 'T23:59';
         $epochmulaitgl = strtotime($since);
         $epochsampaitgl = strtotime($until);
-        self::deletedata($since, $until);
+        self::deletedata($currentdt, $currentdt);
         $token = "4badcb1824847df24aa4b12786b5f6df3f9bf537446a3ecfc42a587f0624bd81";
         $auth = "Bearer " . $token;
         $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
         $nexturl = $apiUrl;
         // $hasill = [];
         $err = [];
+
         do {
-            // TelegramHelper::sendMessage($nexturl);
             $response = Http::withHeaders([
                 'content-type' => "application/json",
                 'Authorization' => $auth
@@ -79,7 +83,6 @@ class syncpaymentsmoka implements ShouldQueue
                     $item_count = $submit[0]->item_count;
                     DB::commit();
                     $hasil[0] = "data saat ini adalah " . $item_count;
-                    TelegramHelper::sendMessage("syncmoka berhasil");
                     // return response()->json(['message' => 'OK', 'id_order' => $id_order, 'item_count' => $item_count], 200);
                 }
                 // TelegramHelper::sendMessage("tidak ada data yang dimasukkan");
@@ -99,7 +102,10 @@ class syncpaymentsmoka implements ShouldQueue
             // }
 
             $nexturl = $resjson['data']['next_url'];
+            $complete = $resjson['data']['completed'];
+            // } while ($complete == false);
         } while (strlen($nexturl) > 0);
+        TelegramHelper::sendMessage("sync moka berhasil");
         // array_push($hasill,$hasil);
         // TelegramHelper::sendMessage("tidak ada data yang dimasukkan");
         // return $hasil;
@@ -108,6 +114,7 @@ class syncpaymentsmoka implements ShouldQueue
         //     // TelegramHelper::sendMessage($err);
         //     return;
         // }
+        // TelegramHelper::sendMessage("syncmoka berhasil");
         return;
     }
 }

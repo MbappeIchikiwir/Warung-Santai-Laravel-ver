@@ -5,6 +5,7 @@ namespace App\Console;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use App\Jobs\syncpaymentsmoka;
+use App\Http\Controllers\testcon;
 
 class Kernel extends ConsoleKernel
 {
@@ -16,10 +17,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        $testcon = new testcon;
+        // $schedule->call([$testcon, 'coba'])->everyTwoMinutes();
         // $schedule->command('inspire')->hourly();
         $schedule->job(new syncpaymentsmoka)->everyTwoHours();
-        // $schedule->job(new syncpaymentsmoka)->everyMinute();
-        // $schedule->job(new syncpaymentsmoka)->hourlyAt(10);
     }
 
     /**

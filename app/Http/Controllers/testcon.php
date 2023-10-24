@@ -194,7 +194,10 @@ class testcon extends Controller
         return response()->json($hasil);
     }
 
-
+    public function coba()
+    {
+        TelegramHelper::sendMessage("hai");
+    }
 
     public function importdtt(Request $request)
     {
