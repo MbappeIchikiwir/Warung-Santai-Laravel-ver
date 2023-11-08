@@ -17,7 +17,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $testcon = new testcon;
+        // $testcon = new testcon;
         // $schedule->call([$testcon, 'coba'])->everyTwoMinutes();
         // $schedule->command('inspire')->hourly();
         $schedule->job(new syncpaymentsmoka)->everyTwoHours();

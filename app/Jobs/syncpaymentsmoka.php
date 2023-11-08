@@ -53,6 +53,7 @@ class syncpaymentsmoka implements ShouldQueue
     public function handle()
     {
         $currentdt = date('Y-m-d');
+        $successFlag = false;
         // $currentdt = '2023-10-02';
         $since = $currentdt . 'T00:00';
         $until = $currentdt . 'T23:59';
@@ -83,12 +84,14 @@ class syncpaymentsmoka implements ShouldQueue
                     $item_count = $submit[0]->item_count;
                     DB::commit();
                     $hasil[0] = "data saat ini adalah " . $item_count;
+                    $successFlag = true;
                     // return response()->json(['message' => 'OK', 'id_order' => $id_order, 'item_count' => $item_count], 200);
                 }
                 // TelegramHelper::sendMessage("tidak ada data yang dimasukkan");
                 // return response()->json(['message' => 'Tidak ada data tersimpan'], 400);
             } catch (\Throwable $t) {
                 TelegramHelper::sendMessage($t);
+                // return;
                 // array_push($err, $t->getMessage());
             }
             // catch (\Illuminate\Database\QueryException $ex) {
@@ -105,7 +108,10 @@ class syncpaymentsmoka implements ShouldQueue
             $complete = $resjson['data']['completed'];
             // } while ($complete == false);
         } while (strlen($nexturl) > 0);
-        TelegramHelper::sendMessage("sync moka berhasil");
+
+        if ($successFlag) {
+            TelegramHelper::sendMessage("sync moka berhasil");
+        }
         // array_push($hasill,$hasil);
         // TelegramHelper::sendMessage("tidak ada data yang dimasukkan");
         // return $hasil;
