@@ -22,9 +22,13 @@ class testcon extends Controller
         try {
             $dbconnect = DB::connection()->getPDO();
             $dbname = DB::connection()->getDatabaseName();
-            echo "Connected successfully to the database. Database name is :" . $dbname;
+            $msg = "Connected successfully to the database. Database name is :" . $dbname;
+            echo $msg;
+            TelegramHelper::sendMessage($msg);
         } catch (Error) {
-            echo "Error in connecting to the database";
+            $msger = "Error in connecting to the database";
+            echo $msger;
+            TelegramHelper::sendMessage($msger);
         }
     }
 
@@ -131,6 +135,10 @@ class testcon extends Controller
         DB::delete('delete from payment_taxes where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
         DB::delete('delete from checkouts where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
         DB::delete('delete from cheoutdisc where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from payments_refunds where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from checkoutspayrfnd where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from payment_taxespayrfnd where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        DB::delete('delete from loyaltypayrfnd where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
         return;
     }
 
@@ -161,7 +169,7 @@ class testcon extends Controller
         self::deletedata($mulaitgl, $sampaitgl);
         $token = "4badcb1824847df24aa4b12786b5f6df3f9bf537446a3ecfc42a587f0624bd81";
         $auth = "Bearer " . $token;
-        $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
+        $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
         $nexturl = $apiUrl;
         do {
             $response = Http::withHeaders([
@@ -172,31 +180,79 @@ class testcon extends Controller
             $allpayments = $resjson['data']['payments'];
             $newJson = json_encode($allpayments);
             $hasil = [];
-            DB::beginTransaction();
+            // DB::beginTransaction();
             try {
                 $submit = DB::select('EXEC sp_simpanjasondata    ?, ?, ?', array($newJson, $epochmulaitgl, $epochsampaitgl));
                 if (count($submit) > 0) {
                     // $id_order = $submit[0]->id_order;
                     $item_count = $submit[0]->item_count;
-                    DB::commit();
+                    // DB::commit();
                     $hasil[0] = "data berhasil diambil sebesar " . $item_count;
                     // return response()->json(['message' => 'OK', 'id_order' => $id_order, 'item_count' => $item_count], 200);
                 }
+
+
                 // return response()->json(['message' => 'Tidak ada data tersimpan'], 400);
             } catch (\Illuminate\Database\QueryException $ex) {
-                DB::rollback();
+                // DB::rollback();
                 $hasil[1] = $ex->getMessage();
                 // return response()->json(['message' => $ex->getMessage()], 500);
             }
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
 
-        return response()->json($hasil);
+        $submitt = DB::statement('EXEC sp_InsertToItemsDetail_New ?', array($mulaitgl));
+        if ($submitt) {
+            $msg = "proses " . $mulaitgl . " InsertToItemsDetail berhasil";
+            TelegramHelper::sendMessage($msg);
+        }
+
+        return response()->json(
+            [
+                "hasil" => $hasil,
+                "dataapi" => $newJson
+            ]
+        );
     }
 
     public function coba()
     {
-        TelegramHelper::sendMessage("hai");
+        $epochmulaitgl = "1701475200";
+        $epochsampaitgl = "1701561540";
+        $token = "4badcb1824847df24aa4b12786b5f6df3f9bf537446a3ecfc42a587f0624bd81";
+        $auth = "Bearer " . $token;
+        $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
+        $nexturl = $apiUrl;
+        do {
+            $response = Http::withHeaders([
+                'content-type' => "application/json",
+                'Authorization' => $auth
+            ])->get($nexturl);
+            $resjson = $response->json();
+            $allpayments = $resjson['data']['payments'];
+            $newJson = json_encode($allpayments);
+            echo $newJson;
+            $hasil = [];
+            // DB::beginTransaction();
+            // try {
+            //     $submit = DB::select('EXEC sp_simpanjasondata    ?, ?, ?', array($newJson, $epochmulaitgl, $epochsampaitgl));
+            //     if (count($submit) > 0) {
+            //         // $id_order = $submit[0]->id_order;
+            //         $item_count = $submit[0]->item_count;
+            //         DB::commit();
+            //         $hasil[0] = "data berhasil diambil sebesar " . $item_count;
+            //         // return response()->json(['message' => 'OK', 'id_order' => $id_order, 'item_count' => $item_count], 200);
+            //     }
+            //     // return response()->json(['message' => 'Tidak ada data tersimpan'], 400);
+            // } catch (\Illuminate\Database\QueryException $ex) {
+            //     DB::rollback();
+            //     $hasil[1] = $ex->getMessage();
+            //     // return response()->json(['message' => $ex->getMessage()], 500);
+            // }
+            $nexturl = $resjson['data']['next_url'];
+        } while (strlen($nexturl) > 0);
+        // dd(DB::Table('checkouts')->whereDate('created_at', '2023-11-01')->get());
+        // TelegramHelper::sendMessage("hai");
     }
 
     public function importdtt(Request $request)
@@ -1185,30 +1241,38 @@ class testcon extends Controller
         return response()->json(["msg" => "synchronisasi kategori berhasil"]);
     }
 
-    public function getpayments()
+    public function getpayments(Request $request)
     {
-        // $payments = payments::all();
-        $payments = payments::orderBy('created_at', 'desc')->paginate(10);
+        // return response()->json($request->all());
+        $tglpilihan = $request->tanggalfrweb;
+        $payments = DB::select("select * from payments where created_at like ?", [$tglpilihan . "%"]);
         return response()->json($payments);
+        // $payments = payments::all();
+        // $payments = payments::orderBy('created_at', 'desc')->paginate(10);
     }
 
-    public function getpaymentaxes()
+    public function getpaymentaxes(Request $request)
     {
         // $paytaxes = paymentstaxes::all();
-        $paytaxes = paymentstaxes::orderBy('created_at', 'desc')->paginate(10);
-
+        // $paytaxes = paymentstaxes::orderBy('created_at', 'desc')->paginate(10);
+        $tglpilihan = $request->tanggalfrweb;
+        $paytaxes = DB::select("select * from payment_taxes where created_at like ?", [$tglpilihan . "%"]);
         return response()->json($paytaxes);
     }
 
-    public function getcheckouts()
+    public function getcheckouts(Request $request)
     {
-        $checkouts = checkouts::orderBy('created_at', 'desc')->paginate(10);
+        // $checkouts = checkouts::orderBy('created_at', 'desc')->paginate(10);
+        $tglpilihan = $request->tanggalfrweb;
+        $checkouts = DB::select("select * from checkouts where created_at like ?", [$tglpilihan . "%"]);
         return response()->json($checkouts);
     }
 
-    public function getcheodisc()
+    public function getcheodisc(Request $request)
     {
-        $cheodisc = cheoutdisc::paginate(10);
+        // $cheodisc = cheoutdisc::paginate(10);
+        $tglpilihan = $request->tanggalfrweb;
+        $cheodisc = DB::select("select * from cheoutdisc where created_at like ?", [$tglpilihan . "%"]);
         return response()->json($cheodisc);
     }
 
@@ -1239,5 +1303,22 @@ class testcon extends Controller
         // echo $msg;
         // echo $token . '<br/> chat id =>' . $chatId;
         return TelegramHelper::sendMessage($msg);
+    }
+
+    public function dtdashboard()
+    {
+        $tanggal = date('Y-m-d');
+        // $tanggal = '2024-02-25';
+        $kategori = DB::select("select COUNT(*) as total from category");
+        $item = DB::select("select COUNT(*) as total from items");
+        $payments = DB::select("select count(*) as total from payments where created_at like ?", [$tanggal . "%"]);
+
+        $data = [
+            'tanggal' => $tanggal,
+            'kategori' => $kategori[0]->total,
+            'item' => $item[0]->total,
+            'payments' => $payments[0]->total
+        ];
+        return response()->json($data);
     }
 }

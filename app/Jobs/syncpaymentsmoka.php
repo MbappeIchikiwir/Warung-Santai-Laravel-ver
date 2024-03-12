@@ -35,6 +35,10 @@ class syncpaymentsmoka implements ShouldQueue
         DB::table('payment_taxes')->whereDate('created_at', '=', $mulaitgl)->delete();
         DB::table('checkouts')->whereDate('created_at', '=', $mulaitgl)->delete();
         DB::table('cheoutdisc')->whereDate('created_at', '=', $mulaitgl)->delete();
+        DB::table('payments_refunds')->whereDate('created_at', '=', $mulaitgl)->delete();
+        DB::table('checkoutspayrfnd')->whereDate('created_at', '=', $mulaitgl)->delete();
+        DB::table('payment_taxespayrfnd')->whereDate('created_at', '=', $mulaitgl)->delete();
+        DB::table('loyaltypayrfnd')->whereDate('created_at', '=', $mulaitgl)->delete();
         // DB::table('payments')->whereBetween(DB::raw('DATE(created_at)'), [$mulaitgl, $sampaitgl])->delete();
         // DB::delete('select * from payments where cast(created_at as date) BETWEEN  cast(? as date) and cast(? as date)', [$mulaitgl, $sampaitgl]);
         // DB::delete('select * from payment_taxes where cast(created_at as date) BETWEEN  cast(? as date) and cast(? as date)', [$mulaitgl, $sampaitgl]);
@@ -52,7 +56,9 @@ class syncpaymentsmoka implements ShouldQueue
 
     public function handle()
     {
+        $pastdt = date('Y-m-d', strtotime('-1 day'));
         $currentdt = date('Y-m-d');
+        // $currentdt = '2023-11-30';
         $successFlag = false;
         // $currentdt = '2023-10-02';
         $since = $currentdt . 'T00:00';
@@ -62,7 +68,7 @@ class syncpaymentsmoka implements ShouldQueue
         self::deletedata($currentdt, $currentdt);
         $token = "4badcb1824847df24aa4b12786b5f6df3f9bf537446a3ecfc42a587f0624bd81";
         $auth = "Bearer " . $token;
-        $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
+        $apiUrl = "https://api.mokapos.com/v3/outlets/473479/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=473479&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
         $nexturl = $apiUrl;
         // $hasill = [];
         $err = [];

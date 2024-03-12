@@ -19,14 +19,14 @@ class Authcontroller extends Controller
         if (!$user || !Hash::check($request->password, $user->password)) {
             return response([
                 'success'   => false,
-                'message' => ['These credentials do not match our records.']
+                'message' => [['These credentials do not match our records.']]
             ], 404);
         }
         $token = $user->createToken($user->name)->plainTextToken;
 
         $response = [
             'success'   => true,
-            'user'      => $user,
+            // 'user'      => $user,
             'token'     => $token
         ];
         // return $user->createToken($user->name)->plainTextToken;

@@ -4,6 +4,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\testcon;
 use App\Http\Controllers\Authcontroller;
+use App\Http\Controllers\SyncdataController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -20,17 +22,40 @@ Route::middleware('auth:sanctum')->group(function () {
     route::get('/user', function (Request $request) {
         return $request->user();
     });
+
+    route::get('/datadashboard', [testcon::class, 'dtdashboard']);
     Route::post('/cari', [testcon::class, 'cari']);
-    Route::get('/getitem', [testcon::class, 'getitem']);
     Route::post('/syncitem', [testcon::class, 'syncitem']);
-    Route::get('/getkateg', [testcon::class, 'getkateg']);
     Route::post('/synckateg', [testcon::class, 'synccategories']);
+    Route::post('/importdat', [testcon::class, 'importdat']);
+
+
+    Route::get('/getitem', [testcon::class, 'getitem']);
+    Route::get('/getkateg', [testcon::class, 'getkateg']);
     Route::get('/getpayments', [testcon::class, 'getpayments']);
     Route::get('/getpaymentaxes', [testcon::class, 'getpaymentaxes']);
     Route::get('/getcheckouts', [testcon::class, 'getcheckouts']);
     Route::get('/getcheodisc', [testcon::class, 'getcheodisc']);
-    Route::post('/importdat', [testcon::class, 'importdat']);
     Route::get('/countdt', [testcon::class, 'countdata']);
+
+
+
+
+    Route::prefix("/proses")->group(function () {
+        Route::post("/item", [SyncdataController::class, "syncitem"]);
+        Route::post("/kateg", [SyncdataController::class, "synccategories"]);
+        Route::post("/payments", [SyncdataController::class, "importdat"]);
+    });
+
+    Route::prefix("/report")->group(function () {
+        Route::get('/getitem', [testcon::class, 'getitem']);
+        Route::get('/getkateg', [testcon::class, 'getkateg']);
+        Route::get('/getpayments', [testcon::class, 'getpayments']);
+        Route::get('/getpaymentaxes', [testcon::class, 'getpaymentaxes']);
+        Route::get('/getcheckouts', [testcon::class, 'getcheckouts']);
+        Route::get('/getcheodisc', [testcon::class, 'getcheodisc']);
+        Route::get('/countdt', [testcon::class, 'countdata']);
+    });
 });
 
 Route::post('/login', [Authcontroller::class, 'login']);

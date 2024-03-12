@@ -32,12 +32,15 @@ class inserttoitemsdetails implements ShouldQueue
      */
     public function handle()
     {
-        $currentdt = date('Y-m-d');
+        // date_default_timezone_set("Asia/Jakarta");
+        $currentdt = date('Y-m-d', strtotime('-1 day'));
         // TelegramHelper::sendMessage($currentdt);
         try {
+            // $msg = "proses " . $currentdt . " InsertToItemsDetail berhasil";
             $submit = DB::statement('EXEC sp_InsertToItemsDetail_New    ?', array($currentdt));
             if ($submit) {
-                TelegramHelper::sendMessage("proses InsertToItemsDetail berhasil");
+                $msg = "proses " . $currentdt . " InsertToItemsDetail berhasil";
+                TelegramHelper::sendMessage($msg);
             }
         } catch (\Throwable $t) {
             TelegramHelper::sendMessage($t);

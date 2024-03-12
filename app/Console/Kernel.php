@@ -18,11 +18,15 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->job(new inserttoitemsdetails)->dailyAt('23:59');
-        // $testcon = new testcon;
-        // $schedule->call([$testcon, 'coba'])->everyTwoMinutes();
-        // $schedule->command('inspire')->hourly();
         $schedule->job(new syncpaymentsmoka)->everyTwoHours();
+        $schedule->job(new inserttoitemsdetails)->everyTwoHours();
+        // $schedule->job(new syncpaymentsmoka)->everyMinute();
+        // $schedule->timezone('Asia/Jakarta');
+        // $schedule->job(new inserttoitemsdetails)->dailyAt('16:59');
+        // $schedule->job(new inserttoitemsdetails)->everyMinute();
+        // $testcon = new testcon;
+        // $schedule->call([$testcon, 'index'])->everyMinute();
+        // $schedule->command('inspire')->hourly();
     }
 
     /**

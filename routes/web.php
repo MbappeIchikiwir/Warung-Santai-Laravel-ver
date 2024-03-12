@@ -36,4 +36,6 @@ Route::get('/syncitem', [testcon::class, 'syncitem']);
 Route::get('/getkateg', [testcon::class, 'getkateg']);
 Route::get('/synckateg', [testcon::class, 'synccategories']);
 Route::get('/msg', [testcon::class, 'sendtelegrammsg']);
+
 */
+Route::get('/cek', [testcon::class, 'coba']);
