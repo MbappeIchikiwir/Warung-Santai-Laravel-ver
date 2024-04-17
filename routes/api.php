@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\testcon;
 use App\Http\Controllers\Authcontroller;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SyncdataController;
 
 
@@ -22,39 +23,22 @@ Route::middleware('auth:sanctum')->group(function () {
     route::get('/user', function (Request $request) {
         return $request->user();
     });
-
-    route::get('/datadashboard', [testcon::class, 'dtdashboard']);
-    Route::post('/cari', [testcon::class, 'cari']);
-    Route::post('/syncitem', [testcon::class, 'syncitem']);
-    Route::post('/synckateg', [testcon::class, 'synccategories']);
-    Route::post('/importdat', [testcon::class, 'importdat']);
-
-
-    Route::get('/getitem', [testcon::class, 'getitem']);
-    Route::get('/getkateg', [testcon::class, 'getkateg']);
-    Route::get('/getpayments', [testcon::class, 'getpayments']);
-    Route::get('/getpaymentaxes', [testcon::class, 'getpaymentaxes']);
-    Route::get('/getcheckouts', [testcon::class, 'getcheckouts']);
-    Route::get('/getcheodisc', [testcon::class, 'getcheodisc']);
-    Route::get('/countdt', [testcon::class, 'countdata']);
-
-
-
+    Route::get('/datadashboard', [DashboardController::class, 'dtdashboard']);
 
     Route::prefix("/proses")->group(function () {
         Route::post("/item", [SyncdataController::class, "syncitem"]);
         Route::post("/kateg", [SyncdataController::class, "synccategories"]);
-        Route::post("/payments", [SyncdataController::class, "importdat"]);
+        Route::post("/payments", [SyncdataController::class, "syncpayments"]);
     });
 
     Route::prefix("/report")->group(function () {
-        Route::get('/getitem', [testcon::class, 'getitem']);
-        Route::get('/getkateg', [testcon::class, 'getkateg']);
-        Route::get('/getpayments', [testcon::class, 'getpayments']);
-        Route::get('/getpaymentaxes', [testcon::class, 'getpaymentaxes']);
-        Route::get('/getcheckouts', [testcon::class, 'getcheckouts']);
-        Route::get('/getcheodisc', [testcon::class, 'getcheodisc']);
-        Route::get('/countdt', [testcon::class, 'countdata']);
+        Route::get('/getitem', [SyncdataController::class, 'getitem']);
+        Route::get('/getkateg', [SyncdataController::class, 'getcategories']);
+        Route::get('/getpayments', [SyncdataController::class, 'getpayments']);
+        Route::get('/getpaymentaxes', [SyncdataController::class, 'getpaymentaxes']);
+        Route::get('/getcheckouts', [SyncdataController::class, 'getchekouts']);
+        Route::get('/getcheodisc', [SyncdataController::class, 'getcheoutdisc']);
+        Route::get('/countdt', [SyncdataController::class, 'countdata']);
     });
 });
 

@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Http\Controllers\SyncdataController;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use App\Jobs\syncpaymentsmoka;
@@ -18,8 +19,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->job(new syncpaymentsmoka)->everyTwoHours();
-        $schedule->job(new inserttoitemsdetails)->everyTwoHours();
+        $syncdataapi = new SyncdataController;
+        $schedule->call([$syncdataapi, 'syncpayments'])->everyTwoHours();
+        $schedule->call([$syncdataapi, 'syncitem'])->everyFourHours();
+        $schedule->call([$syncdataapi, 'synccategories'])->everyFourHours();
+        // $schedule->job(new syncpaymentsmoka)->everyTwoHours();
+        // $schedule->job(new inserttoitemsdetails)->everyTwoHours();
         // $schedule->job(new syncpaymentsmoka)->everyMinute();
         // $schedule->timezone('Asia/Jakarta');
         // $schedule->job(new inserttoitemsdetails)->dailyAt('16:59');
