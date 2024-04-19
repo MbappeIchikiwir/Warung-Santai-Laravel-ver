@@ -21,7 +21,7 @@ use App\Http\Controllers\viewreportcontroller;
 
 
 Route::get('/', function () {
-    return view('dashboard');
+    return view('welcome');
 });
 
 Route::get('/testcon', [testcon::class, 'index']);
@@ -105,4 +105,4 @@ Route::get('/synckateg', [testcon::class, 'synccategories']);
 Route::get('/msg', [testcon::class, 'sendtelegrammsg']);
 
 */
-Route::get('/cek', [testcon::class, 'coba']);
+// Route::get('/cek', [testcon::class, 'coba']);

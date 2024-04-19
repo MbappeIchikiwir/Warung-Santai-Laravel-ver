@@ -129,6 +129,7 @@ class SyncdataControllerweb extends Controller
         ])->get($apiUrl, $param);
         $jsonData = $response->json();
         $items = $jsonData["data"]["items"];
+
         for ($i = 0; $i < count($items); $i++) {
             // echo $i . " ";
             $item = [

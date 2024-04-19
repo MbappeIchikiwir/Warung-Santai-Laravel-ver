@@ -129,34 +129,39 @@ class SyncdataController extends Controller
         ])->get($apiUrl, $param);
         $jsonData = $response->json();
         $items = $jsonData["data"]["items"];
-        for ($i = 0; $i < count($items); $i++) {
-            // echo $i . " ";
-            $item = [
-                'id' => $items[$i]['id'],
-                'name' => $items[$i]['name'],
-                // 'image' => $items[$i]['image'],
-                'business_id' => $items[$i]['business_id'],
-                'category_id' => $items[$i]['category_id'],
-                'created_at' => $items[$i]['created_at'],
-                'updated_at' => $items[$i]['updated_at'],
-                'outlet_id' => $items[$i]['outlet_id'],
-                'guid' => $items[$i]['guid'],
-                'synchronized_at' => $items[$i]['synchronized_at'],
-                // 'item_variants' => $items[$i]['item_variants'],
-                'category' => $items[$i]['category']['id'],
-                'is_sales_type_price' => $items[$i]['is_sales_type_price'],
-                'condition' => $items[$i]['condition'] ?? null,
-                'is_deleted' => $items[$i]['is_deleted'],
-                'is_recipe' => $items[$i]['is_recipe'],
-                'alert' => $items[$i]['alert'],
-                'background_color' => $items[$i]['background_color'],
-                'description' => $items[$i]['description'],
-                'uniq_id' => $items[$i]['uniq_id'],
-                // 'active_modifiers' => $items[$i]['active_modifiers']
-            ];
-            items::create($item);
+        $countitemdb = items::all()->count();
+        if (count($items) > $countitemdb) {
+            for ($i = 0; $i < count($items); $i++) {
+                // echo $i . " ";
+                $item = [
+                    'id' => $items[$i]['id'],
+                    'name' => $items[$i]['name'],
+                    // 'image' => $items[$i]['image'],
+                    'business_id' => $items[$i]['business_id'],
+                    'category_id' => $items[$i]['category_id'],
+                    'created_at' => $items[$i]['created_at'],
+                    'updated_at' => $items[$i]['updated_at'],
+                    'outlet_id' => $items[$i]['outlet_id'],
+                    'guid' => $items[$i]['guid'],
+                    'synchronized_at' => $items[$i]['synchronized_at'],
+                    // 'item_variants' => $items[$i]['item_variants'],
+                    'category' => $items[$i]['category']['id'],
+                    'is_sales_type_price' => $items[$i]['is_sales_type_price'],
+                    'condition' => $items[$i]['condition'] ?? null,
+                    'is_deleted' => $items[$i]['is_deleted'],
+                    'is_recipe' => $items[$i]['is_recipe'],
+                    'alert' => $items[$i]['alert'],
+                    'background_color' => $items[$i]['background_color'],
+                    'description' => $items[$i]['description'],
+                    'uniq_id' => $items[$i]['uniq_id'],
+                    // 'active_modifiers' => $items[$i]['active_modifiers']
+                ];
+                items::create($item);
+            }
+            return response()->json(["msg" => "synchronisasi item berhasil", "item" => $items]);
+        } else {
+            return;
         }
-        return response()->json(["msg" => "synchronisasi item berhasil", "item" => $items]);
     }
 
     public function synccategories(Request $request)
@@ -184,25 +189,30 @@ class SyncdataController extends Controller
         ])->get($apiUrl, $param);
         $jsonData = $response->json();
         $rowss = $jsonData["data"]["category"];
-        foreach ($rowss as $rows) {
-            $row = [
-                'id' => $rows['id'],
-                'created_at' => $rows['created_at'],
-                'updated_at' => $rows['updated_at'],
-                'synchronized_at' => $rows['synchronized_at'],
-                'is_deleted' => $rows['is_deleted'],
-                'name' => $rows['name'],
-                'description' => $rows['description'],
-                'business_id' => $rows['business_id'],
-                'outlet_id' => $rows['outlet_id'],
-                'guid' => $rows['guid'],
-                'uniq_id' => $rows['uniq_id'],
-                'has_business_level_entity' => $rows['has_business_level_entity'],
-                'gofood_sort_index' => $rows['gofood_sort_index']
-            ];
-            categories::create($row);
+        $countkategoridb = categories::all()->count();
+        if (count($rowss) > $countkategoridb) {
+            foreach ($rowss as $rows) {
+                $row = [
+                    'id' => $rows['id'],
+                    'created_at' => $rows['created_at'],
+                    'updated_at' => $rows['updated_at'],
+                    'synchronized_at' => $rows['synchronized_at'],
+                    'is_deleted' => $rows['is_deleted'],
+                    'name' => $rows['name'],
+                    'description' => $rows['description'],
+                    'business_id' => $rows['business_id'],
+                    'outlet_id' => $rows['outlet_id'],
+                    'guid' => $rows['guid'],
+                    'uniq_id' => $rows['uniq_id'],
+                    'has_business_level_entity' => $rows['has_business_level_entity'],
+                    'gofood_sort_index' => $rows['gofood_sort_index']
+                ];
+                categories::create($row);
+            }
+            return response()->json(["msg" => "synchronisasi kategori berhasil", 'kategori' => $rowss]);
+        } else {
+            return;
         }
-        return response()->json(["msg" => "synchronisasi kategori berhasil", 'kategori' => $rowss]);
     }
 
     public function getitem()

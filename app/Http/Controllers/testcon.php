@@ -19,20 +19,58 @@ class testcon extends Controller
 {
     public function index(Request $request)
     {
+
+        $aksi = $request->query('aksi');
+        switch ($aksi) {
+            case 'routecache':
+                \Illuminate\Support\Facades\Artisan::call('route:cache');
+                $rl = \Illuminate\Support\Facades\Artisan::output();
+                dd($rl);
+                break;
+            case 'routelist':
+                \Illuminate\Support\Facades\Artisan::call('route:list');
+                $rl = \Illuminate\Support\Facades\Artisan::output();
+                dd($rl);
+                break;
+            case 'configcache':
+                \Illuminate\Support\Facades\Artisan::call('config:cache');
+                $rl = \Illuminate\Support\Facades\Artisan::output();
+                dd($rl);
+                break;
+            case 'configclear':
+                \Illuminate\Support\Facades\Artisan::call('config:clear');
+                $rl = \Illuminate\Support\Facades\Artisan::output();
+                dd($rl);
+                break;
+            case 'cacheclear':
+                \Illuminate\Support\Facades\Artisan::call('cache:clear');
+                $rl = \Illuminate\Support\Facades\Artisan::output();
+                dd($rl);
+                break;
+
+
+            default:
+                try {
+                    $dbconnect = DB::connection()->getPDO();
+                    $dbname = DB::connection()->getDatabaseName();
+                    $msg = "Connected successfully to the database. Database name is :" . $dbname;
+                    echo $msg;
+                    // TelegramHelper::sendMessage($msg);
+                } catch (Error) {
+                    $msger = "Error in connecting to the database";
+                    echo $msger;
+                    // TelegramHelper::sendMessage($msger);
+                }
+                break;
+        }
+        // dd($request->query('aksi'));
+        // $countitemdb = items::all()->count();
+        // $countitemdb = categories::all()->count();
+        // return $countitemdb;
         // $param = [];
         // $syncdata = new SyncdataController;
         // $syncdata->syncitem($request);
-        try {
-            $dbconnect = DB::connection()->getPDO();
-            $dbname = DB::connection()->getDatabaseName();
-            $msg = "Connected successfully to the database. Database name is :" . $dbname;
-            echo $msg;
-            // TelegramHelper::sendMessage($msg);
-        } catch (Error) {
-            $msger = "Error in connecting to the database";
-            echo $msger;
-            // TelegramHelper::sendMessage($msger);
-        }
+
     }
 
     public function cari(Request $request)
