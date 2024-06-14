@@ -18,14 +18,13 @@ class SyncdataController extends Controller
     private $outlet;
     private $datenow;
 
-    private function deletedata($mulaitgl, $sampaitgl)
+    private function deletedata($mulaitgl, $sampaitgl, $from)
     {
-        DB::delete('delete from payments where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from payment_taxes where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from payments_refunds where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from checkouts where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from cheoutdisc where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from checkoutspayrfnd where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+        if ($from == 'web') {
+            DB::statement('EXEC sp_deletemoka ?,?', [$mulaitgl, $sampaitgl]);
+        } else {
+            DB::statement('EXEC sp_deletemoka ?,?', [$mulaitgl, $sampaitgl]);
+        }
         return;
     }
 
@@ -40,44 +39,46 @@ class SyncdataController extends Controller
 
     public function syncpayments(Request $request)
     {
-        $mulaitgl = $request->mulaitgl ?? $this->datenow;
-        $sampaitgl = $request->sampaitgl ?? $this->datenow;
-        $from = $request->from;
-        $since = $mulaitgl . "T00:00";
-        $util = $sampaitgl . "T23:59";
-        $epochmulaitgl = strtotime($since);
-        $epochsampaitgl = strtotime($util);
-        $auth = "Bearer " . $this->token;
-        self::deletedata($mulaitgl, $sampaitgl);
-        $apiUrl = "https://api.mokapos.com/v3/outlets/879225/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=879225&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
-        $nexturl = $apiUrl;
+        //     var_dump($request);
+        $mulaitgl = $request->mulaitanggal ?? $this->datenow;
+        $sampaitgl = $request->sampaitanggal ?? $this->datenow;
+        return response()->json($mulaitgl);
+        // $from = $request->from;
+        // $since = $mulaitgl . "T00:00";
+        // $util = $sampaitgl . "T23:59";
+        // $epochmulaitgl = strtotime($since);
+        // $epochsampaitgl = strtotime($util);
+        // $auth = "Bearer " . $this->token;
+        // self::deletedata($mulaitgl, $sampaitgl, $from);
+        // $apiUrl = "https://api.mokapos.com/v3/outlets/879225/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=879225&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
+        // $nexturl = $apiUrl;
         $datapay = [];
         $hasil = [];
-        do {
-            $response = Http::withHeaders([
-                'content-type' => "application/json",
-                'Authorization' => $auth
-            ])->get($nexturl);
-            $resjson = $response->json();
-            if ($resjson['meta']['code'] !== 200) {
-                $msg = $resjson['meta']['error_message'];
-                TelegramHelper::sendMessage($msg);
-                return;
-            };
-            $allpayments = $resjson['data']['payments'];
-            array_push($datapay, $allpayments);
-            // $newJson = json_encode($allpayments);
-            // try {
-            //     $submit = DB::select('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
-            //     if (count($submit) > 0) {
-            //         $statuss = $submit[0]->status;
-            //         array_push($hasil, $statuss);
-            //     }
-            // } catch (\Illuminate\Database\QueryException $ex) {
-            //     array_push($hasil, $ex->getMessage());
-            // }
-            $nexturl = $resjson['data']['next_url'];
-        } while (strlen($nexturl) > 0);
+        // do {
+        //     $response = Http::withHeaders([
+        //         'content-type' => "application/json",
+        //         'Authorization' => $auth
+        //     ])->get($nexturl);
+        //     $resjson = $response->json();
+        //     if ($resjson['meta']['code'] !== 200) {
+        //         $msg = $resjson['meta']['error_message'];
+        //         TelegramHelper::sendMessage($msg);
+        //         return;
+        //     };
+        //     $allpayments = $resjson['data']['payments'];
+        //     array_push($datapay, $allpayments);
+        //     $newJson = json_encode($allpayments);
+        //     // try {
+        //     //     $submit = DB::statement('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
+        //     //     if ($submit) {
+        //     //         // $statuss = $submit[0]->status;
+        //     //         array_push($hasil, "sukses");
+        //     //     }
+        //     // } catch (\Illuminate\Database\QueryException $ex) {
+        //     //     array_push($hasil, $ex->getMessage());
+        //     // }
+        //     $nexturl = $resjson['data']['next_url'];
+        // } while (strlen($nexturl) > 0);
         // if ($from == 'web') {
         //     $submitt = DB::statement('EXEC sp_insertoitemsdetail_New ?', [$mulaitgl]);
         //     if ($submitt) {
@@ -95,18 +96,20 @@ class SyncdataController extends Controller
         //     }
         //     // DB::statement('EXEC sp_insertoitemsdetail_New_ ?', [$mulaitgl]);
         // }
-        return response()->json(
-            [
-                "hasil" => $hasil,
-                "dataapi" => $datapay,
-            ]
-        );
+        // return response()->json(
+        //     [
+        //         "hasil" => $hasil,
+        //         "dataapi" => $datapay,
+        //         "cek" => $request
+        //     ]
+        // );
     }
 
     public function syncitem(Request $request)
     {
         $mulaitgl = $request->mulaitgl ?? $this->datenow;
         $sampaitgl = $request->sampaitgl ?? $this->datenow;
+        $from =  $request->from;
         // return date('Y-m-d', strtotime('-1 day'));
         items::truncate();
         // $sampaitgl = $request['sampaitgl'];
@@ -158,6 +161,7 @@ class SyncdataController extends Controller
                 ];
                 items::create($item);
             }
+            DB::statement('SET NOCOUNT ON;exec sp_insertMenuMoka');
             return response()->json(["msg" => "synchronisasi item berhasil", "item" => $items]);
         } else {
             return;

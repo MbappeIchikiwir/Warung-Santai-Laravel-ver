@@ -27,6 +27,8 @@
                         <form id="myForm">
                             <input type="hidden" id="mulaitgl_input" name="mulaitgl">
                             <input type="hidden" id="sampaitgl_input" name="sampaitgl">
+                            <input type="hidden" id="from" name="from" value="web">
+
                             <table>
                                 <tr>
                                     <td>Tanggal mulai:</td>

@@ -344,46 +344,49 @@
             // console.log("ok");
             const mulaitglValue = $('#mulaitgl').dxDateBox('instance').option('value');
             const sampaitglValue = $('#sampaitgl').dxDateBox('instance').option('value');
-            const selecteddealer = $('#pilihdealer').dxSelectBox('instance').option('value');
+            // console.log(mulaitglValue + "=> " + sampaitglValue);
+            // const selecteddealer = $('#pilihdealer').dxSelectBox('instance').option('value');
+            const fromm = $('#from').val();
             showLoader();
             $.ajax({
                 url: "{{ route('prosespayments') }}",
                 type: "POST",
                 dataType: "json",
                 data: {
-                    mulaitanggal: mulaitglValue,
-                    sampaitanggal: sampaitglValue,
-                    dealercode: selecteddealer
+                    mulaitanggal: mulaitglValue
+                    // sampaitanggal: sampaitglValue,
+                    // dealercode: selecteddealer,
+                    // from: fromm
                 },
                 success: function(data) {
                     hideLoader();
-                    if (data.status == false) {
-                        Swal.fire({
-                            title: "Error",
-                            html: data.message,
-                            icon: "error",
-                            showConfirmButton: false,
-                            timer: 1500,
-                        });
-                    } else if (data.status == 0) {
-                        Swal.fire({
-                            title: "Error",
-                            html: data.message,
-                            icon: "error",
-                            showConfirmButton: false,
-                            timer: 1500,
-                        });
-                    } else {
-                        Swal.fire({
-                            title: "suksess",
-                            // html: data.data.message,
-                            icon: "success",
-                            showConfirmButton: false,
-                            timer: 1500,
-                        });
-                    }
+                    // if (data.status == false) {
+                    //     Swal.fire({
+                    //         title: "Error",
+                    //         html: data.message,
+                    //         icon: "error",
+                    //         showConfirmButton: false,
+                    //         timer: 1500,
+                    //     });
+                    // } else if (data.status == 0) {
+                    //     Swal.fire({
+                    //         title: "Error",
+                    //         html: data.message,
+                    //         icon: "error",
+                    //         showConfirmButton: false,
+                    //         timer: 1500,
+                    //     });
+                    // } else {
+                    //     Swal.fire({
+                    //         title: "suksess",
+                    //         // html: data.data.message,
+                    //         icon: "success",
+                    //         showConfirmButton: false,
+                    //         timer: 1500,
+                    //     });
+                    // }
                     console.log(data);
-                    dataGrid.option('dataSource', data.data);
+                    // dataGrid.option('dataSource', data);
                 },
                 error: function(xhr, error, status) {
                     hideLoader();

@@ -341,9 +341,12 @@
 
 
         function submitForm() {
-            // console.log("ok");
             const mulaitglValue = $('#mulaitgl').dxDateBox('instance').option('value');
             const sampaitglValue = $('#sampaitgl').dxDateBox('instance').option('value');
+            const fromm = $('#from').val();
+            // console.log(from);
+
+            
             showLoader();
             $.ajax({
                 url: "{{ route('prosesitems') }}",
@@ -351,7 +354,8 @@
                 dataType: "json",
                 data: {
                     mulaitgl: mulaitglValue,
-                    sampaitgl: sampaitglValue
+                    sampaitgl: sampaitglValue,
+                    from:fromm
                 },
                 success: function(data) {
                     hideLoader();

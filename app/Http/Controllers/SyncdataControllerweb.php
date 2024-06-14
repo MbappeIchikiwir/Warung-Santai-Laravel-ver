@@ -20,14 +20,16 @@ class SyncdataControllerweb extends Controller
 
     private function deletedata($mulaitgl, $sampaitgl)
     {
-        DB::delete('delete from payments where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from payment_taxes where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from payments_refunds where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from checkouts where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from cheoutdisc where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
-        DB::delete('delete from checkoutspayrfnd where created_at >= ? AND created_at >= ?', [$mulaitgl, $sampaitgl]);
+	DB::statement('EXEC sp_deletemoka ?,?', [$mulaitgl, $sampaitgl]);
         return;
     }
+
+    private function sycdatamokapayments($mulaitgl, $sampaitgl)
+    {
+	DB::statement('EXEC sp_insertoitemsdetail_New_tanggal ?,?', [$mulaitgl, $sampaitgl]);
+        return;
+    }
+
 
     public function __construct()
     {
@@ -78,23 +80,27 @@ class SyncdataControllerweb extends Controller
             }
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
-        if ($from == 'web') {
-            $submitt = DB::statement('EXEC sp_insertoitemsdetail_New ?', [$mulaitgl]);
-            if ($submitt) {
-                $msg = "proses " . $mulaitgl . " InsertToItemsDetail berhasil";
-                TelegramHelper::sendMessage($msg);
-            }
-        } else {
-            $carbonMulaiTgl = Carbon::parse($mulaitgl);
-            $hasilKurangSatuHari = $carbonMulaiTgl->subDay();
-            $tanggalDalamFormat = $hasilKurangSatuHari->toDateString();
-            $submittt = DB::statement('EXEC sp_insertoitemsdetail_New ?', [$tanggalDalamFormat]);
-            if ($submittt) {
-                $msg = "proses " . $tanggalDalamFormat . " InsertToItemsDetail berhasil";
-                TelegramHelper::sendMessage($msg);
-            }
+        //if ($from == 'web') {
+        //    $submitt = DB::statement('EXEC sp_InsertToItemsDetail_New ?', [$mulaitgl]);
+        //    if ($submitt) {
+        //        $msg = "proses " . $mulaitgl . " InsertToItemsDetail berhasil";
+        //        TelegramHelper::sendMessage($msg);
+        //    }
+        //} else {
+        //    $carbonMulaiTgl = Carbon::parse($mulaitgl);
+        //    $hasilKurangSatuHari = $carbonMulaiTgl->subDay();
+        //    $tanggalDalamFormat = $hasilKurangSatuHari->toDateString();
+        //    $submittt = DB::statement('EXEC sp_insertoitemsdetail_New ?', [$tanggalDalamFormat]);
+        //    if ($submittt) {
+        //        $msg = "proses " . $tanggalDalamFormat . " InsertToItemsDetail berhasil";
+        //        TelegramHelper::sendMessage($msg);
+        //    }
             // DB::statement('EXEC sp_insertoitemsdetail_New_ ?', [$mulaitgl]);
-        }
+        //}
+        self::sycdatamokapayments($mulaitgl, $sampaitgl, $from);
+        $msg = "proses " . $mulaitgl . "soto InsertToItemsDetail berhasil";
+        TelegramHelper::sendMessage($msg);
+
         return response()->json(
             [
                 "hasil" => $hasil,
@@ -157,6 +163,7 @@ class SyncdataControllerweb extends Controller
             ];
             items::create($item);
         }
+	DB::statement('SET NOCOUNT ON;exec sp_insertMenuMoka');
         return response()->json(["msg" => "synchronisasi item berhasil", "item" => $items]);
     }
 
