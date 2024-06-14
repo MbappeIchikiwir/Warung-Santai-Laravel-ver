@@ -39,46 +39,44 @@ class SyncdataController extends Controller
 
     public function syncpayments(Request $request)
     {
-        //     var_dump($request);
         $mulaitgl = $request->mulaitanggal ?? $this->datenow;
         $sampaitgl = $request->sampaitanggal ?? $this->datenow;
-        return response()->json($mulaitgl);
-        // $from = $request->from;
-        // $since = $mulaitgl . "T00:00";
-        // $util = $sampaitgl . "T23:59";
-        // $epochmulaitgl = strtotime($since);
-        // $epochsampaitgl = strtotime($util);
-        // $auth = "Bearer " . $this->token;
-        // self::deletedata($mulaitgl, $sampaitgl, $from);
-        // $apiUrl = "https://api.mokapos.com/v3/outlets/879225/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=879225&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
-        // $nexturl = $apiUrl;
+        $from = $request->from;
+        $since = $mulaitgl . "T00:00";
+        $util = $sampaitgl . "T23:59";
+        $epochmulaitgl = strtotime($since);
+        $epochsampaitgl = strtotime($util);
+        $auth = "Bearer " . $this->token;
+        self::deletedata($mulaitgl, $sampaitgl, $from);
+        $apiUrl = "https://api.mokapos.com/v3/outlets/879225/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=879225&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
+        $nexturl = $apiUrl;
         $datapay = [];
         $hasil = [];
-        // do {
-        //     $response = Http::withHeaders([
-        //         'content-type' => "application/json",
-        //         'Authorization' => $auth
-        //     ])->get($nexturl);
-        //     $resjson = $response->json();
-        //     if ($resjson['meta']['code'] !== 200) {
-        //         $msg = $resjson['meta']['error_message'];
-        //         TelegramHelper::sendMessage($msg);
-        //         return;
-        //     };
-        //     $allpayments = $resjson['data']['payments'];
-        //     array_push($datapay, $allpayments);
-        //     $newJson = json_encode($allpayments);
-        //     // try {
-        //     //     $submit = DB::statement('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
-        //     //     if ($submit) {
-        //     //         // $statuss = $submit[0]->status;
-        //     //         array_push($hasil, "sukses");
-        //     //     }
-        //     // } catch (\Illuminate\Database\QueryException $ex) {
-        //     //     array_push($hasil, $ex->getMessage());
-        //     // }
-        //     $nexturl = $resjson['data']['next_url'];
-        // } while (strlen($nexturl) > 0);
+        do {
+            $response = Http::withHeaders([
+                'content-type' => "application/json",
+                'Authorization' => $auth
+            ])->get($nexturl);
+            $resjson = $response->json();
+            if ($resjson['meta']['code'] !== 200) {
+                $msg = $resjson['meta']['error_message'];
+                TelegramHelper::sendMessage($msg);
+                return;
+            };
+            $allpayments = $resjson['data']['payments'];
+            array_push($datapay, $allpayments);
+            $newJson = json_encode($allpayments);
+            try {
+                $submit = DB::statement('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
+                if ($submit) {
+                    // $statuss = $submit[0]->status;
+                    array_push($hasil, "sukses");
+                }
+            } catch (\Illuminate\Database\QueryException $ex) {
+                array_push($hasil, $ex->getMessage());
+            }
+            $nexturl = $resjson['data']['next_url'];
+        } while (strlen($nexturl) > 0);
         // if ($from == 'web') {
         //     $submitt = DB::statement('EXEC sp_insertoitemsdetail_New ?', [$mulaitgl]);
         //     if ($submitt) {
@@ -96,13 +94,12 @@ class SyncdataController extends Controller
         //     }
         //     // DB::statement('EXEC sp_insertoitemsdetail_New_ ?', [$mulaitgl]);
         // }
-        // return response()->json(
-        //     [
-        //         "hasil" => $hasil,
-        //         "dataapi" => $datapay,
-        //         "cek" => $request
-        //     ]
-        // );
+        return response()->json(
+            [
+                "hasil" => $hasil,
+                "dataapi" => $datapay
+            ]
+        );
     }
 
     public function syncitem(Request $request)

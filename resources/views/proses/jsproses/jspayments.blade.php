@@ -5,7 +5,7 @@
     $(function() {
         $.ajaxSetup({
             headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                // 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             }
         });
 
@@ -341,7 +341,8 @@
 
 
         function submitForm() {
-            // console.log("ok");
+            let csrfToken = $('meta[name="csrf-token"]').attr('content');
+            console.log(csrfToken);
             const mulaitglValue = $('#mulaitgl').dxDateBox('instance').option('value');
             const sampaitglValue = $('#sampaitgl').dxDateBox('instance').option('value');
             // console.log(mulaitglValue + "=> " + sampaitglValue);
@@ -353,40 +354,42 @@
                 type: "POST",
                 dataType: "json",
                 data: {
-                    mulaitanggal: mulaitglValue
-                    // sampaitanggal: sampaitglValue,
+                    _token: csrfToken,
+                    mulaitanggal: mulaitglValue,
+                    sampaitanggal: sampaitglValue,
                     // dealercode: selecteddealer,
                     // from: fromm
                 },
                 success: function(data) {
+                    // console.log(data.dataapi);
                     hideLoader();
-                    // if (data.status == false) {
-                    //     Swal.fire({
-                    //         title: "Error",
-                    //         html: data.message,
-                    //         icon: "error",
-                    //         showConfirmButton: false,
-                    //         timer: 1500,
-                    //     });
-                    // } else if (data.status == 0) {
-                    //     Swal.fire({
-                    //         title: "Error",
-                    //         html: data.message,
-                    //         icon: "error",
-                    //         showConfirmButton: false,
-                    //         timer: 1500,
-                    //     });
-                    // } else {
-                    //     Swal.fire({
-                    //         title: "suksess",
-                    //         // html: data.data.message,
-                    //         icon: "success",
-                    //         showConfirmButton: false,
-                    //         timer: 1500,
-                    //     });
-                    // }
-                    console.log(data);
-                    // dataGrid.option('dataSource', data);
+                    if (data.status == false) {
+                        Swal.fire({
+                            title: "Error",
+                            html: data.message,
+                            icon: "error",
+                            showConfirmButton: false,
+                            timer: 1500,
+                        });
+                    } else if (data.status == 0) {
+                        Swal.fire({
+                            title: "Error",
+                            html: data.message,
+                            icon: "error",
+                            showConfirmButton: false,
+                            timer: 1500,
+                        });
+                    } else {
+                        Swal.fire({
+                            title: "suksess",
+                            // html: data.data.message,
+                            icon: "success",
+                            showConfirmButton: false,
+                            timer: 1500,
+                        });
+                    }
+
+                    dataGrid.option('dataSource', data.dataapi[0]);
                 },
                 error: function(xhr, error, status) {
                     hideLoader();
