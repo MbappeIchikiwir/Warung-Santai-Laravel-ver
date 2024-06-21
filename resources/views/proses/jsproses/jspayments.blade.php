@@ -357,8 +357,8 @@
                     _token: csrfToken,
                     mulaitanggal: mulaitglValue,
                     sampaitanggal: sampaitglValue,
+                    from: fromm
                     // dealercode: selecteddealer,
-                    // from: fromm
                 },
                 success: function(data) {
                     // console.log(data.dataapi);

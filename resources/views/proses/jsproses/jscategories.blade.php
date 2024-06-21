@@ -9,7 +9,6 @@
             }
         });
 
-
         const dataGrid = $("#dataGrid").dxDataGrid({
             // dataSource: data,
             // keyExpr: "id",
@@ -341,17 +340,23 @@
 
 
         function submitForm() {
-            // console.log("ok");
+            let csrfToken = $('meta[name="csrf-token"]').attr('content');
             const mulaitglValue = $('#mulaitgl').dxDateBox('instance').option('value');
             const sampaitglValue = $('#sampaitgl').dxDateBox('instance').option('value');
             showLoader();
+            let param = {
+                mulaitgl: mulaitglValue,
+                sampaitgl: sampaitglValue
+            }
             $.ajax({
                 url: "{{ route('prosescategories') }}",
                 type: "POST",
                 dataType: "json",
                 data: {
-                    mulaitgl: mulaitglValue,
-                    sampaitgl: sampaitglValue
+                    _token: csrfToken,
+                    params: param
+                    // mulaitgl: mulaitglValue,
+                    // sampaitgl: sampaitglValue
                 },
                 success: function(data) {
                     hideLoader();

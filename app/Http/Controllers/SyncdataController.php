@@ -31,8 +31,8 @@ class SyncdataController extends Controller
     public function __construct()
     {
         $this->token = '4017f8148e563e92872865942c2cbe79b156d802f59d31d23b836c8882ce2718';
-        // $this->datenow = date('Y-m-d', strtotime('now'));
-        $this->datenow = '';
+        $this->datenow = date('Y-m-d', strtotime('now'));
+        // $this->datenow = '';
         $this->outlet = "879225";
     }
 
@@ -77,29 +77,18 @@ class SyncdataController extends Controller
             }
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
-        // if ($from == 'web') {
-        //     $submitt = DB::statement('EXEC sp_insertoitemsdetail_New ?', [$mulaitgl]);
-        //     if ($submitt) {
-        //         $msg = "proses " . $mulaitgl . " InsertToItemsDetail berhasil";
-        //         TelegramHelper::sendMessage($msg);
-        //     }
-        // } else {
-        //     $carbonMulaiTgl = Carbon::parse($mulaitgl);
-        //     $hasilKurangSatuHari = $carbonMulaiTgl->subDay();
-        //     $tanggalDalamFormat = $hasilKurangSatuHari->toDateString();
-        //     $submittt = DB::statement('EXEC sp_insertoitemsdetail_New ?', [$tanggalDalamFormat]);
-        //     if ($submittt) {
-        //         $msg = "proses " . $tanggalDalamFormat . " InsertToItemsDetail berhasil";
-        //         TelegramHelper::sendMessage($msg);
-        //     }
-        //     // DB::statement('EXEC sp_insertoitemsdetail_New_ ?', [$mulaitgl]);
-        // }
-        return response()->json(
-            [
-                "hasil" => $hasil,
-                "dataapi" => $datapay
-            ]
-        );
+        DB::statement('exec sp_insertoitemsdetail_New_tanggal ?,?', [$mulaitgl, $sampaitgl]);
+        if ($from == 'web') {
+            return response()->json(
+                [
+                    "hasil" => $hasil,
+                    "dataapi" => $datapay
+                ]
+            );
+        } else {
+            TelegramHelper::sendMessage("data payments " . $mulaitgl . " - " . $sampaitgl . " berhasil dimasukkan");
+            return;
+        }
     }
 
     public function syncitem(Request $request)
@@ -167,9 +156,11 @@ class SyncdataController extends Controller
 
     public function synccategories(Request $request)
     {
-        // return "ok";
-        $mulaitgl = $request->mulaitgl ?? $this->datenow;
-        $sampaitgl = $request->sampaitgl ?? $this->datenow;
+        // return response()->json($params['sampaitgl']);
+        $input = $request->all();
+        $params = $input['params'];
+        $mulaitgl = $params['mulaitgl'] ?? $this->datenow;
+        $sampaitgl = $params['sampaitgl'] ?? $this->datenow;
         categories::truncate();
         // $sampaitgl = "2023-02-01";
         $auth = "Bearer " . $this->token;
