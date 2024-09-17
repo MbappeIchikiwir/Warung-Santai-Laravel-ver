@@ -30,10 +30,11 @@ class SyncdataController extends Controller
 
     public function __construct()
     {
-        $this->token = '2e2f29b61ca0b5cd7079b2949dccf0963363af7b354b293995db40e639f8aa0a';
         $this->datenow = date('Y-m-d', strtotime('now'));
+        //sae
         // $this->datenow = '';
-        $this->outlet = "879225";
+        $this->token = '007c11dc03b3aabf15da77d8af872072ecaaa87797fff5fdea1859f812e8c581';
+        $this->outlet = "1002749";
     }
 
     public function getGMT($date){
@@ -60,7 +61,7 @@ class SyncdataController extends Controller
         $epochsampaitgl = strtotime($utilgmt);
         $auth = "Bearer " . $this->token;
         self::deletedata($mulaitgl, $sampaitgl, $from);
-        $apiUrl = "https://api.mokapos.com/v3/outlets/879225/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=879225&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
+        $apiUrl = "https://api.mokapos.com/v3/outlets/".$this->outlet."/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=".$this->outlet."&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
         $nexturl = $apiUrl;
         $datapay = [];
         $hasil = [];
@@ -79,7 +80,8 @@ class SyncdataController extends Controller
             array_push($datapay, $allpayments);
             $newJson = json_encode($allpayments);
             try {
-                $submit = DB::statement('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
+                $submit = true;
+                // $submit = DB::statement('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
                 if ($submit) {
                     // $statuss = $submit[0]->status;
                     array_push($hasil, "sukses");
@@ -89,7 +91,7 @@ class SyncdataController extends Controller
             }
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
-        DB::statement('SET NOCOUNT ON;exec sp_insertoitemsdetail_New_tanggal ?,?', [$mulaitgl, $sampaitgl]);
+        // DB::statement('SET NOCOUNT ON;exec sp_insertoitemsdetail_New_tanggal ?,?', [$mulaitgl, $sampaitgl]);
         if ($from == 'web') {
             return response()->json(
                 [

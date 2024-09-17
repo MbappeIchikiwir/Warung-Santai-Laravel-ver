@@ -11,7 +11,7 @@ class TelegramHelper
         $token = '6233432746:AAHuKCrZx10UoLHmUGG8YF2bfFjtM381jFU';
         $chatId = '@notifappbysiapsoft';
         $url = "https://api.telegram.org/bot{$token}/sendMessage";
-        $mymsg = "laiscafe -> " . $message;
+        $mymsg = "saecoffe -> " . $message;
         $params = [
             'chat_id' => $chatId,
             'text' => $mymsg
