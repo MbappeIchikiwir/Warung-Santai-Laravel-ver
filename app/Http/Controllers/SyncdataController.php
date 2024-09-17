@@ -80,8 +80,8 @@ class SyncdataController extends Controller
             array_push($datapay, $allpayments);
             $newJson = json_encode($allpayments);
             try {
-                $submit = true;
-                // $submit = DB::statement('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
+                // $submit = true;
+                $submit = DB::statement('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
                 if ($submit) {
                     // $statuss = $submit[0]->status;
                     array_push($hasil, "sukses");
