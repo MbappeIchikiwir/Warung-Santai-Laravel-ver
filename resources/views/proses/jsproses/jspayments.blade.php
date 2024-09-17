@@ -3,11 +3,11 @@
     const tglPhp = '<?php echo $tgl ?? ""; ?>';
 
     $(function() {
-        $.ajaxSetup({
-            headers: {
-                // 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        });
+        // $.ajaxSetup({
+        //     headers: {
+        //         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        //     }
+        // });
 
 
         const dataGrid = $("#dataGrid").dxDataGrid({
@@ -341,13 +341,12 @@
 
 
         function submitForm() {
-            let csrfToken = $('meta[name="csrf-token"]').attr('content');
+            // let csrfToken = $('meta[name="csrf-token"]').attr('content');
+            let csrfToken = "{{ csrf_token() }}";
             console.log(csrfToken);
-            const mulaitglValue = $('#mulaitgl').dxDateBox('instance').option('value');
-            const sampaitglValue = $('#sampaitgl').dxDateBox('instance').option('value');
-            // console.log(mulaitglValue + "=> " + sampaitglValue);
-            // const selecteddealer = $('#pilihdealer').dxSelectBox('instance').option('value');
-            const fromm = $('#from').val();
+            let mulaitglValue = $('#mulaitgl').dxDateBox('instance').option('value');
+            let sampaitglValue = $('#sampaitgl').dxDateBox('instance').option('value');
+            let fromm = $('#from').val();
             showLoader();
             $.ajax({
                 url: "{{ route('prosespayments') }}",
@@ -361,7 +360,8 @@
                     // dealercode: selecteddealer,
                 },
                 success: function(data) {
-                    // console.log(data.dataapi);
+                    // console.log(data);
+                    // return;
                     hideLoader();
                     if (data.status == false) {
                         Swal.fire({
@@ -396,6 +396,7 @@
                     console.error(error + '|' + status);
                 },
             });
+
             // $('#mulaitgl_input').val(mulaitglValue);
             // $('#sampaitgl_input').val(sampaitglValue);
 
@@ -403,6 +404,7 @@
         // document.getElementById('myForm').submit();
         // Mengikat fungsi submitForm() ke klik tombol
         $('#submitButton').click(function() {
+            // console.log("ok");
             submitForm();
         });
     });

@@ -45,5 +45,13 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/login', [Authcontroller::class, 'login']);
 Route::post('/reg', [Authcontroller::class, 'register']);
 Route::get('/logout', [Authcontroller::class, 'logout'])->middleware('auth:sanctum');
+
+Route::middleware('authsyncdata')->group(function () {
+    Route::prefix("/sync")->group(function () {
+        Route::post("/item", [SyncdataController::class, "syncitem"]);
+        Route::post("/kateg", [SyncdataController::class, "synccategories"]);
+        Route::post("/payments", [SyncdataController::class, "syncpayments"]);
+    });
+});
 // Route::post('/importdt', [testcon::class, 'importdt']);
 // Route::post('/testing', [testcon::class, 'testing']);

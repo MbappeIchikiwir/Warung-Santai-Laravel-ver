@@ -30,22 +30,34 @@ class SyncdataController extends Controller
 
     public function __construct()
     {
-        $this->token = '4017f8148e563e92872865942c2cbe79b156d802f59d31d23b836c8882ce2718';
+        $this->token = '2e2f29b61ca0b5cd7079b2949dccf0963363af7b354b293995db40e639f8aa0a';
         $this->datenow = date('Y-m-d', strtotime('now'));
         // $this->datenow = '';
         $this->outlet = "879225";
     }
 
+    public function getGMT($date){
+        $initialTimezone = 'Asia/Jakarta'; // Zona waktu awal
+        $localDate = Carbon::parse($date, $initialTimezone);
+        $gmtDate = $localDate->setTimezone('GMT');
+        return $gmtDate->toDateTimeString();
+
+    }
+
 
     public function syncpayments(Request $request)
     {
+        // return response()->json($request->all());
         $mulaitgl = $request->mulaitanggal ?? $this->datenow;
         $sampaitgl = $request->sampaitanggal ?? $this->datenow;
         $from = $request->from;
-        $since = $mulaitgl . "T00:00";
+        $since = $mulaitgl . "T01:00";
         $util = $sampaitgl . "T23:59";
-        $epochmulaitgl = strtotime($since);
-        $epochsampaitgl = strtotime($util);
+        $sincegmt = $this->getGMT($since);
+        $utilgmt = $this->getGMT($util);
+
+        $epochmulaitgl = strtotime($sincegmt);
+        $epochsampaitgl = strtotime($utilgmt);
         $auth = "Bearer " . $this->token;
         self::deletedata($mulaitgl, $sampaitgl, $from);
         $apiUrl = "https://api.mokapos.com/v3/outlets/879225/reports/get_latest_transactions?access_token=&per_page=200&reorder_type=desc&time_filter=created_at&include_promo=false&outlet_id=879225&since=" . $epochmulaitgl . "&until=" . $epochsampaitgl;
@@ -77,7 +89,7 @@ class SyncdataController extends Controller
             }
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
-        DB::statement('exec sp_insertoitemsdetail_New_tanggal ?,?', [$mulaitgl, $sampaitgl]);
+        DB::statement('SET NOCOUNT ON;exec sp_insertoitemsdetail_New_tanggal ?,?', [$mulaitgl, $sampaitgl]);
         if ($from == 'web') {
             return response()->json(
                 [
@@ -86,8 +98,12 @@ class SyncdataController extends Controller
                 ]
             );
         } else {
-            TelegramHelper::sendMessage("data payments " . $mulaitgl . " - " . $sampaitgl . " berhasil dimasukkan");
-            return;
+            TelegramHelper::sendMessage("data payments " . $since . " - " . $util . " berhasil dimasukkan");
+            return response()->json(
+                [
+                    "msg" => "data payments " . $since . " - " . $util . " berhasil dimasukkan"
+                ]
+            );
         }
     }
 
