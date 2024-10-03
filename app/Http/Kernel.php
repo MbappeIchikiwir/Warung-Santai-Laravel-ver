@@ -67,5 +67,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'cors' => \Fruitcake\Cors\HandleCors::class,
         'authsyncdata' => \App\Http\Middleware\Authsyncdata::class,
+        'auth.jwt' => \App\Http\Middleware\JWTAuthenticate::class,
     ];
 }

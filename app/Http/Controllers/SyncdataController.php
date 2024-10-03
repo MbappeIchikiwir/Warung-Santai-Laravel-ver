@@ -33,6 +33,8 @@ class SyncdataController extends Controller
         $this->datenow = date('Y-m-d', strtotime('now'));
         //sae
         // $this->datenow = '';
+        // 1002747,
+        // 1007854
         $this->token = '007c11dc03b3aabf15da77d8af872072ecaaa87797fff5fdea1859f812e8c581';
         $this->outlet = "1002749";
     }
@@ -44,7 +46,6 @@ class SyncdataController extends Controller
         return $gmtDate->toDateTimeString();
 
     }
-
 
     public function syncpayments(Request $request)
     {

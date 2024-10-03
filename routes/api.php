@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\testcon;
 use App\Http\Controllers\Authcontroller;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\layoutmenuweb;
+use App\Http\Controllers\registerController;
 use App\Http\Controllers\SyncdataController;
 
 
@@ -19,10 +21,13 @@ use App\Http\Controllers\SyncdataController;
 |
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+// Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth.jwt')->group(function () {
     route::get('/user', function (Request $request) {
         return $request->user();
     });
+    Route::get('/logout', [Authcontroller::class, 'logoutuser']);
+    Route::get('/menuweb', [layoutmenuweb::class, 'index']);
     Route::get('/datadashboard', [DashboardController::class, 'dtdashboard']);
 
     Route::prefix("/proses")->group(function () {
@@ -40,11 +45,25 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/getcheodisc', [SyncdataController::class, 'getcheoutdisc']);
         Route::get('/countdt', [SyncdataController::class, 'countdata']);
     });
+
+    Route::prefix("/register")->group(function () {
+        route::get('/getgudang', [registerController::class, 'getgudang']);
+        route::post('/registerpo', [registerController::class, 'registerpo']);
+        route::post('/registerbeli', [registerController::class, 'registerbeli']);
+        route::post('/registerbelijasa', [registerController::class, 'registerbelijasa']);
+        route::post('/registerreturbeli', [registerController::class, 'registerreturbeli']);
+        route::post('/registerso', [registerController::class, 'registerso']);
+        route::post('/registerjual', [registerController::class, 'registerjual']);
+        route::post('/registerreturjual', [registerController::class, 'registerreturjual']);
+        route::post('/registerkoreksi', [registerController::class, 'registerkoreksi']);
+        route::post('/registerrepacking', [registerController::class, 'registerrepacking']);
+        route::post('/registercreditnote', [registerController::class, 'registercreditnote']);
+    });
 });
 
-Route::post('/login', [Authcontroller::class, 'login']);
+Route::post('/login', [Authcontroller::class, 'loginuser']);
 Route::post('/reg', [Authcontroller::class, 'register']);
-Route::get('/logout', [Authcontroller::class, 'logout'])->middleware('auth:sanctum');
+// Route::get('/logout', [Authcontroller::class, 'logoutuser'])->middleware('auth:sanctum');
 
 Route::middleware('authsyncdata')->group(function () {
     Route::prefix("/sync")->group(function () {
