@@ -8,6 +8,7 @@ use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use App\Jobs\syncpaymentsmoka;
 use App\Jobs\inserttoitemsdetails;
 use App\Http\Controllers\testcon;
+use App\Jobs\genpemakaian;
 
 class Kernel extends ConsoleKernel
 {
@@ -20,17 +21,18 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $syncdataapi = new SyncdataController;
-        $schedule->call([$syncdataapi, 'syncpayments'])->everyTwoHours();
-        $schedule->call([$syncdataapi, 'syncitem'])->everyFourHours();
         $schedule->call([$syncdataapi, 'synccategories'])->everyFourHours();
-        // $schedule->job(new syncpaymentsmoka)->everyTwoHours();
+        $schedule->call([$syncdataapi, 'syncitem'])->everyFourHours();
+        $schedule->call([$syncdataapi, 'syncpayments'])->everyTwoHours();
+        $schedule->call([$syncdataapi, 'getrefreshtokenmokasae'])->monthly();
+        $schedule->job(new genpemakaian)->dailyAt('16:59'); //dijalankan setiap jam 12 malam 
         // $schedule->job(new inserttoitemsdetails)->everyTwoHours();
         // $schedule->job(new syncpaymentsmoka)->everyMinute();
         // $schedule->timezone('Asia/Jakarta');
-        // $schedule->job(new inserttoitemsdetails)->dailyAt('16:59');
+        // $schedule->job(new inserttoitemsdetails)->dailyAt('16:59');   
         // $schedule->job(new inserttoitemsdetails)->everyMinute();
-        // $testcon = new testcon;
-        // $schedule->call([$testcon, 'index'])->everyMinute();
+        $testcon = new testcon;
+        $schedule->call([$testcon, 'index'])->daily();
         // $schedule->command('inspire')->hourly();
     }
 

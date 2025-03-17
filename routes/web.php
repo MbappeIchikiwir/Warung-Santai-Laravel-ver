@@ -23,7 +23,8 @@ use App\Http\Controllers\viewreportcontroller;
 Route::get('/', function () {
     return view('welcome');
 });
-
+Route::get('/getcodemokasae', [SyncdataController::class, 'getcodemokasae']);
+Route::get('/getrefreshtokenmokasae', [SyncdataController::class, 'getrefreshtokenmokasae']);
 Route::get('/testcon', [testcon::class, 'index']);
 Route::group(
     ['middleware' => ['auth']],

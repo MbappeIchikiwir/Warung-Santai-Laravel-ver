@@ -50,4 +50,12 @@ class DashboardController extends Controller
         ];
         return response()->json($data);
     }
+
+    public function dtdashboardapp(Request $request)
+    {
+        $mulaitgl = $request->mulaitgl;
+        $sampaitgl = $request->sampaitgl;
+        $query  = DB::select("exec sp_webdashboard :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
+        return response()->json($query);
+    }
 }

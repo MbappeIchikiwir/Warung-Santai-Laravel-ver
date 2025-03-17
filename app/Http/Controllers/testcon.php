@@ -14,6 +14,7 @@ use App\Models\items;
 use App\Models\categories;
 use App\Jobs\syncpaymentsmoka;
 use App\Helpers\TelegramHelper;
+use App\Jobs\genpemakaian;
 
 class testcon extends Controller
 {
@@ -47,19 +48,21 @@ class testcon extends Controller
                 $rl = \Illuminate\Support\Facades\Artisan::output();
                 dd($rl);
                 break;
-
-
+            case 'genpemakaian':
+                genpemakaian::dispatch();
+                dd("proses berjalan");
+                break;
             default:
                 try {
                     $dbconnect = DB::connection()->getPDO();
                     $dbname = DB::connection()->getDatabaseName();
                     $msg = "Connected successfully to the database. Database name is :" . $dbname;
                     echo $msg;
-                    // TelegramHelper::sendMessage($msg);
+                    TelegramHelper::sendMessage($msg);
                 } catch (Error) {
                     $msger = "Error in connecting to the database";
                     echo $msger;
-                    // TelegramHelper::sendMessage($msger);
+                    TelegramHelper::sendMessage($msger);
                 }
                 break;
         }

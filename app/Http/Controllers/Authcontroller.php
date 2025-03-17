@@ -29,7 +29,8 @@ class Authcontroller extends Controller
         $response = [
             'success'   => true,
             // 'user'      => $user,
-            'token'     => $token
+            'token'     => $token,
+            'message' => 'Login Berhasil'
         ];
         // return $user->createToken($user->name)->plainTextToken;
         return response($response, 201);
@@ -81,23 +82,20 @@ class Authcontroller extends Controller
         // $token = auth()->attempt($credentials);
         // $token = auth('api')->attempt($credentials);
         try {
-			if (!$token = auth('api')->attempt($credentials)) {
-				return response()->json(['message' => ['Kredensial tidak valid']], 599);
-			}
-		} catch (JWTException $e) {
-			return response()->json(['message' => ['tidak dapat membuat token']], 599);
-		}
+            if (!$token = auth('api')->attempt($credentials)) {
+                return response()->json(['message' => ['Kredensial tidak valid']], 599);
+            }
+        } catch (JWTException $e) {
+            return response()->json(['message' => ['tidak dapat membuat token']], 599);
+        }
 
         // $user = Auth::user();
-        return response()->json(['success'   => true, 'token' => $token]);
-
-
-
-       
+        return response()->json(['success'   => true, 'token' => $token,'message'=>'Login Berhasil']);
     }
 
 
-    public function logoutuser(Request $request){
+    public function logoutuser(Request $request)
+    {
         auth('api')->logout();
         return response()->json([
             'success'    => true

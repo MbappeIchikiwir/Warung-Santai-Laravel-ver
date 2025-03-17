@@ -16,13 +16,18 @@ class TelegramHelper
             'chat_id' => $chatId,
             'text' => $mymsg
         ];
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_POST, 1);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $params);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $result = curl_exec($ch);
-        curl_close($ch);
+        // $ch = curl_init();
+        // curl_setopt($ch, CURLOPT_URL, $url);
+        // curl_setopt($ch, CURLOPT_POST, 1);
+        // curl_setopt($ch, CURLOPT_POSTFIELDS, $params);
+        // curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        // $result = curl_exec($ch);
+        // curl_close($ch);
+        // Menyiapkan URL dengan query string
+        $url .= '?' . http_build_query($params);
+
+        // Mengirim request menggunakan file_get_contents
+        $result = file_get_contents($url);
         return $result;
     }
 }

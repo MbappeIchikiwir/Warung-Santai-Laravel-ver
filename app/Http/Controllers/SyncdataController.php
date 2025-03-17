@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 class SyncdataController extends Controller
 {
@@ -35,8 +36,52 @@ class SyncdataController extends Controller
         // $this->datenow = '';
         // 1002747,
         // 1007854
-        $this->token = '007c11dc03b3aabf15da77d8af872072ecaaa87797fff5fdea1859f812e8c581';
+        $this->token = Cache::get('tokensae') ?? '007c11dc03b3aabf15da77d8af872072ecaaa87797fff5fdea1859f812e8c581';
         $this->outlet = "1002749";
+    }
+
+    public function getcodemokasae(Request $request)
+    {
+        Cache::forget('tokensae');
+        Cache::forget('refreshtokensae');
+        $code = $request->code;
+        $apiUrl = "https://api.mokapos.com/oauth/token";
+        $data = [
+            "client_id"=> "6b08ae54613aec3068fa17d17b57430253bcb9d615f67b30bde69973814756e8",
+    "client_secret"=> "eeccd64318c2b1f7ba3e83b547bb2b8a4ed71dd4ce3096080da353334ed16cd4",
+            "code" => $code,
+            "grant_type" => "authorization_code",
+            "redirect_uri" => "https://saecoffeemoka.siapsoft.com/getcodemokasae"
+        ];
+
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json',
+        ])->post($apiUrl, $data);
+        $jsondata = $response->json();
+        Cache::forever('tokensae', $jsondata["access_token"]);
+        Cache::forever('refreshtokensae', $jsondata["refresh_token"]);
+        return "token soto berhasil disimpan";
+    }
+
+
+    public function getrefreshtokenmokasae()
+    {
+        $apiUrl = "https://api.mokapos.com/oauth/token";
+        $data = [
+            "client_id"=> "6b08ae54613aec3068fa17d17b57430253bcb9d615f67b30bde69973814756e8",
+            "client_secret"=> "eeccd64318c2b1f7ba3e83b547bb2b8a4ed71dd4ce3096080da353334ed16cd4",
+            "refresh_token" => Cache::get("refreshtokensae") ?? "0a1c376738ad08bd9b9af36fc80407b65df4345bc41339fa328d080905280a88",
+            "grant_type" => "refresh_token",
+        ];
+        $response = Http::withHeaders([
+            'Content-Type' => 'application/json',
+        ])->post($apiUrl, $data);
+        $jsondata = $response->json();
+        Cache::forever('tokensae', $jsondata["access_token"]);
+        Cache::forever('refreshtokensae', $jsondata["refresh_token"]);
+        $msg = 'token sae berhasil diperbarui';
+        TelegramHelper::sendMessage($msg);
+        return $msg;
     }
 
     public function getGMT($date){
@@ -44,7 +89,6 @@ class SyncdataController extends Controller
         $localDate = Carbon::parse($date, $initialTimezone);
         $gmtDate = $localDate->setTimezone('GMT');
         return $gmtDate->toDateTimeString();
-
     }
 
     public function syncpayments(Request $request)
@@ -80,6 +124,7 @@ class SyncdataController extends Controller
             $allpayments = $resjson['data']['payments'];
             array_push($datapay, $allpayments);
             $newJson = json_encode($allpayments);
+            
             try {
                 // $submit = true;
                 $submit = DB::statement('EXEC sp_simpanjasondata ?,?,?', [$newJson, $epochmulaitgl, $epochsampaitgl]);
@@ -92,7 +137,7 @@ class SyncdataController extends Controller
             }
             $nexturl = $resjson['data']['next_url'];
         } while (strlen($nexturl) > 0);
-        // DB::statement('SET NOCOUNT ON;exec sp_insertoitemsdetail_New_tanggal ?,?', [$mulaitgl, $sampaitgl]);
+        DB::statement('SET NOCOUNT ON;exec sp_insertoitemsdetail_New_tanggal ?,?', [$mulaitgl, $sampaitgl]);
         if ($from == 'web') {
             return response()->json(
                 [
@@ -101,7 +146,7 @@ class SyncdataController extends Controller
                 ]
             );
         } else {
-            TelegramHelper::sendMessage("data payments " . $since . " - " . $util . " berhasil dimasukkan");
+            // TelegramHelper::sendMessage("data payments " . $since . " - " . $util . " berhasil dimasukkan");
             return response()->json(
                 [
                     "msg" => "data payments " . $since . " - " . $util . " berhasil dimasukkan"

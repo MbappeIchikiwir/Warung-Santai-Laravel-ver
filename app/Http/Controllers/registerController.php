@@ -50,8 +50,15 @@ class registerController extends Controller
 
     public function getgudang()
     {
-        
-        $query = DB::table('dbgudang')->get();
+        // $query = DB::table('dbgudang')->get();
+        $query = DB::select("exec sp_browsgudang");
+        return response()->json($query);
+    }
+
+    public function getbarang()
+    {
+        // $query = DB::select("select KODEBRG as kodebrg,NAMABRG as namabrg from dbBarang");
+        $query = DB::select("exec sp_browsbarang");
         return response()->json($query);
     }
 
@@ -59,7 +66,14 @@ class registerController extends Controller
     {
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
-        $query  = DB::select("exec sp_RegisterPO :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
+        $query  = DB::select("exec sp_webRegisterPO :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
+        return response()->json($query);
+    }
+    public function registerpojasa(Request $request)
+    {
+        $mulaitgl = $request->mulaitgl;
+        $sampaitgl = $request->sampaitgl;
+        $query  = DB::select("exec sp_webRegisterPOjasa :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
         return response()->json($query);
     }
 
@@ -69,7 +83,7 @@ class registerController extends Controller
         $sampaitgl = $request->sampaitgl;
         $kodegdg = $request->kodegdg;
 
-        $query  = DB::select("exec sp_RegisterBeli :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
+        $query  = DB::select("exec sp_webRegisterbeli :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
         return response()->json($query);
     }
 
@@ -79,7 +93,7 @@ class registerController extends Controller
         $sampaitgl = $request->sampaitgl;
         $kodegdg = $request->kodegdg;
 
-        $query  = DB::select("exec sp_RegisterBeliJasa :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
+        $query  = DB::select("exec sp_WebRegisterBeliJasa :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
         return response()->json($query);
     }
 
@@ -89,7 +103,7 @@ class registerController extends Controller
         $sampaitgl = $request->sampaitgl;
         $kodegdg = $request->kodegdg;
         // $query = $this->datadummy();
-        $query  = DB::select("exec sp_RegisterRBeli :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
+        $query  = DB::select("exec sp_WebRegisterRBeli :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
         return response()->json($query);
     }
 
@@ -97,8 +111,8 @@ class registerController extends Controller
     {
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
-        $query = $this->datadummy();
-        // $query  = DB::select("exec sp_RegisterSO :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
+        // $query = $this->datadummy();
+        $query  = DB::select("exec sp_WebRegisterSO :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
         return response()->json($query);
     }
 
@@ -109,7 +123,7 @@ class registerController extends Controller
         $kodegdg = $request->kodegdg;
 
         // $query  = DB::select("exec sp_RegisterJual_sap :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
-        $query  = DB::select("exec sp_RegisterJualsap :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
+        $query  = DB::select("exec sp_WebRegisterJual :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
         return response()->json($query);
     }
 
@@ -118,7 +132,7 @@ class registerController extends Controller
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
         $kodegdg = $request->kodegdg;
-        $query  = DB::select("exec sp_RegisterRjual :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
+        $query  = DB::select("exec sp_WebRegisterRjual :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
         // $query  = DB::select("exec sp_RegisterJualsap :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
         return response()->json($query);
     }
@@ -128,7 +142,7 @@ class registerController extends Controller
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
         $kodegdg = $request->kodegdg;
-        $query  = DB::select("exec sp_RegisterKoreksi :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
+        $query  = DB::select("exec sp_WebRegisterKoreksi :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
         return response()->json($query);
     }
 
@@ -137,7 +151,7 @@ class registerController extends Controller
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
         $kodegdg = $request->kodegdg;
-        $query  = DB::select("exec Sp_RegisterUkemas :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
+        $query  = DB::select("exec Sp_WebRegisterUkemas :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl, 'kodegdg' => $kodegdg]);
         return response()->json($query);
     }
 
@@ -145,7 +159,82 @@ class registerController extends Controller
     {
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
-        $query  = DB::select("exec sp_RegisterKoreksi :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
+        $kodegdg = $request->kodegdg;
+        $query  = DB::select("exec sp_RegisterKoreksi :mulaitgl,:sampaitgl,:kodegdg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl,'kodegdg' => $kodegdg]);
+        return response()->json($query);
+    }
+    public function registerhasilproduksi(Request $request)
+    {
+        $mulaitgl = $request->mulaitgl;
+        $sampaitgl = $request->sampaitgl;
+        $query  = DB::select("exec sp_WebRegisterHasilProduksi :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
+        return response()->json($query);
+    }
+
+    public function registerdetailpemakaian(Request $request)
+    {
+        $mulaitgl = $request->mulaitgl;
+        $sampaitgl = $request->sampaitgl;
+        $kodebrg = $request->kodebrg;
+        $query  = DB::select("exec sp_webreportdetailpemakaian :mulaitgl,:sampaitgl,:kodebrg", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl,'kodebrg' => $kodebrg]);
+        return response()->json($query);
+    }
+
+    public function registerstockharian(Request $request)
+    {
+        $mulaitgl = $request->mulaitgl;
+        $sampaitgl = $request->sampaitgl;
+        $kodegdg = $request->kodegdg;
+        $kodebrg1 = $request->kodebrg1;
+        $kodebrg2 = $request->kodebrg2;
+        $tipe = $request->tipe;
+        $nosat = $request->nosat ?? 1;
+        $tipelaporan = $request->tipelaporan;
+        // $mulaitgl = $request->mulaitgl ?? "2024/10/01";
+        // $sampaitgl = $request->sampaitgl ?? "2024/10/31";
+        // $kodegdg = $request->kodegdg ?? "";
+        // $kodebrg1 = $request->kodebrg1 ?? "00000001";
+        // $kodebrg2 = $request->kodebrg2 ?? "00001152";
+        // $tipe = $request->tipe ?? 0;
+        // $nosat = $request->nosat ?? 1;
+        // $tipelaporan = $request->tipelaporan ?? 0;
+
+        $query  = DB::select(
+            "set nocount on; exec sp_registerstockharianweb :tgl1,:tgl2,:kodegdg,:tipe,:Nosat,:TipeLaporan",
+            [
+                "tgl1" => $mulaitgl,
+                "tgl2" => $sampaitgl,
+                "kodegdg" => $kodegdg,
+                // "kodebrg1" => $kodebrg1,
+                // "kodebrg2" => $kodebrg2,
+                "tipe" => $tipe,
+                "Nosat" => $nosat,
+                "TipeLaporan"  => $tipelaporan
+            ]
+        );
+        return response()->json($query);
+    }
+
+    public function registerkartustock(Request $request)
+    {
+        $mulaitgl = $request->mulaitgl;
+        $sampaitgl = $request->sampaitgl;
+        $kodebrg = $request->kodebrg;
+        $kodegdg = $request->kodegdg ?? '';
+        $nosat = $request->nosat ?? 1;
+        $tipelaporan = $request->tipelaporan ?? 0;
+
+        $query  = DB::select(
+            "set nocount on; exec sp_webReportKartuStockBrg :tgl1,:tgl2,:kodebrg,:kodegdg,:Nosat,:TipeLaporan",
+            [
+                "tgl1" => $mulaitgl,
+                "tgl2" => $sampaitgl,
+                "kodebrg" => $kodebrg,
+                "kodegdg" => $kodegdg,
+                "Nosat" => $nosat,
+                "TipeLaporan"  => $tipelaporan
+            ]
+        );
         return response()->json($query);
     }
 
