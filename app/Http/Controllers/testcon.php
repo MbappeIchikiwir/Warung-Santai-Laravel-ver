@@ -16,8 +16,20 @@ use App\Jobs\syncpaymentsmoka;
 use App\Helpers\TelegramHelper;
 use App\Jobs\genpemakaian;
 
+
+
+
 class testcon extends Controller
 {
+
+    public function init()
+    {
+        return response()->json([
+            'message' => 'API Init berhasil dipanggil!',
+            'status' => true
+        ]);
+    }
+
     public function index(Request $request)
     {
 
@@ -51,6 +63,10 @@ class testcon extends Controller
             case 'genpemakaian':
                 genpemakaian::dispatch();
                 dd("proses berjalan");
+                break;
+            case 'tampildatausers':
+                $query = DB::select("select * from users");
+                dd($query);
                 break;
             default:
                 try {
@@ -1254,7 +1270,7 @@ class testcon extends Controller
             # code...
             // echo $b++ . " ";
 
-            // for ($a=0; $a < count($rows); $a++) { 
+            // for ($a=0; $a < count($rows); $a++) {
             //     echo $a ." ";
             $row = [
                 'id' => $rows['id'],

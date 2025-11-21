@@ -56,6 +56,11 @@ class DashboardController extends Controller
         $mulaitgl = $request->mulaitgl;
         $sampaitgl = $request->sampaitgl;
         $query  = DB::select("exec sp_webdashboard :mulaitgl,:sampaitgl", ["mulaitgl" => $mulaitgl, 'sampaitgl' => $sampaitgl]);
-        return response()->json($query);
+        $query2 = json_decode(json_encode($query, JSON_NUMERIC_CHECK | JSON_UNESCAPED_UNICODE), true);
+        $data = [
+            // "fromsp" => $query,
+            "afterreg" => $query2,
+        ];
+        return response()->json($query2);
     }
 }
